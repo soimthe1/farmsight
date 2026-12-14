@@ -1,0 +1,19 @@
+# InfluxDB 3.x via the SQL (FlightSQL-backed) interface. Values come from the
+# environment so the same file works in dev and in the air gap.
+apiVersion: 1
+
+datasources:
+  - name: FarmSight-Influx
+    uid: farmsight-influx
+    type: influxdb
+    access: proxy
+    url: ${INFLUX_URL}
+    jsonData:
+      version: SQL
+      dbName: ${INFLUX_DATABASE}
+      httpMode: POST
+      insecureGrpc: true
+    secureJsonData:
+      token: ${INFLUX_TOKEN}
+    isDefault: true
+    editable: false

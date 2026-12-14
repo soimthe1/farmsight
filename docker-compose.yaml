@@ -1,0 +1,139 @@
+# ---------------------------------------------------------------------------
+# FarmSight
+#
+# This file brings up ONLY the application. Postgres and InfluxDB are assumed
+# to already exist as separate containers on your host -
+# they are pointed at via config/config.yaml, not started here.
+#
+# If those services run in their own compose project, attach this stack to
+# their network by editing the `shared` network name at the bottom of this
+# file, or set the hostnames in config/config.yaml to reachable addresses.
+# ---------------------------------------------------------------------------
+name: farmsight
+
+services:
+  api:
+    build: ./backend
+    image: farmsight/api:1.0.0
+    command: ["api"]
+    restart: unless-stopped
+    # Secrets only. Settings come from config/config.yaml; its relative
+    # logging.dir 'logs' resolves to /logs here (config/ is mounted at /config).
+    env_file: [.env]
+    volumes:
+      - ./config:/config:ro
+      - ./branding:/app/branding:ro
+      # Logs on the host, not inside the container: they have to outlive
+      # the container to be any use when something has already gone wrong.
+      - ./logs:/logs
+    ports:
+      - "8000:8000"
+    networks: [farmsight, shared]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      # 30 + 6*20 = 150s of tolerance. init_db() alone retries against
+      # Postgres for up to 90s before giving up - this needs real headroom
+      # past that, not just past the happy path, or `docker compose up`
+      # aborts with "dependency failed to start: ... is unhealthy" on a slow
+      # boot even though the API would come up fine given a few more
+      # seconds (this is what start_period/interval/retries being too tight
+      # actually looks like in practice, not a hang).
+      start_period: 30s
+
+  collector:
+    build: ./backend
+    image: farmsight/api:1.0.0
+    command: ["collector"]
+    restart: unless-stopped
+    # Secrets only. Settings come from config/config.yaml; its relative
+    # logging.dir 'logs' resolves to /logs here (config/ is mounted at /config).
+    env_file: [.env]
+    volumes:
+      - ./config:/config:ro
+      - ./branding:/app/branding:ro
+      # Logs on the host, not inside the container: they have to outlive
+      # the container to be any use when something has already gone wrong.
+      - ./logs:/logs
+    networks: [farmsight, shared]
+    depends_on:
+      api:
+        # NOT service_healthy: collector doesn't call the api container at
+        # all (it talks to Postgres and Influx directly, and runs
+        # its own init_db()/graph/vectors readiness calls on startup, same as
+        # api's lifespan does). Gating on api's healthcheck used to mean
+        # `docker compose up` would sit there waiting on api's healthcheck
+        # and, if api took longer than the check's tolerance to become
+        # healthy - slow Postgres, anything - would abort the
+        # whole `up` with "dependency failed to start: api is unhealthy" even
+        # though api and collector would both have come up fine given more
+        # time. service_started only waits for the api container process to
+        # exist, which is effectively instant, so `up` no longer blocks or
+        # aborts on this at all - each container is independently responsible
+        # for waiting out its own dependencies via its own retry loop.
+        condition: service_started
+
+  web:
+    build: ./frontend
+    image: farmsight/web:1.0.0
+    restart: unless-stopped
+    environment:
+      # Matches the Dockerfile default already, set explicitly here so this
+      # compose file documents where the Dashboards page's Grafana embed
+      # actually points, rather than relying on a silent image default.
+      GRAFANA_UPSTREAM: http://grafana:3000
+    ports:
+      - "${FARMSIGHT_WEB_PORT:-8080}:80"
+    networks: [farmsight, shared]
+    depends_on: [api]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    environment:
+      # Dev-only container, and anonymous viewing is on below, so these
+      # guard nothing. Literals rather than .env entries: .env is for
+      # secrets, and this is not one.
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      # Embedded in the app's Dashboards page, so anonymous read access keeps
+      # operators from signing in twice. Tighten if your policy requires it.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_USERS_DEFAULT_THEME: dark
+      # No plugin downloads, no update checks, no telemetry - all of these
+      # hang for their timeout on an air-gapped host.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      # Datasource for THIS container, resolved from inside the Docker
+      # network - not the same address the API uses (config.yaml's
+      # influx.url is resolved from wherever the API runs). Same database,
+      # two vantage points, so they are two settings on purpose.
+      INFLUX_URL: http://influxdb:8181
+      INFLUX_DATABASE: farmsight
+      # The one genuine secret here, so it comes from .env.
+      INFLUX_TOKEN: ${FARMSIGHT_INFLUX_TOKEN:-}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    networks: [farmsight, shared]
+
+volumes:
+  grafana-data:
+
+networks:
+  farmsight:
+    driver: bridge
+  # Attach to the existing network that hosts Postgres and Influx.
+  shared:
+    external: true
+    name: farmsight-shared

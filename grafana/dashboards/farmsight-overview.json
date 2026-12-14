@@ -1,0 +1,590 @@
+{
+  "uid": "farmsight-overview",
+  "title": "FarmSight Overview",
+  "tags": [
+    "farmsight",
+    "iis"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU by node",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host, \"processor_time\" AS cpu\nFROM cpu\nWHERE $__timeFilter(time) AND instance = '_Total'\nORDER BY time",
+          "query": "SELECT time, host, \"processor_time\" AS cpu\nFROM cpu\nWHERE $__timeFilter(time) AND instance = '_Total'\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Worker private bytes by app pool",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || app_pool AS series, private_bytes / 1048576 AS mb\nFROM iis_worker\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || app_pool AS series, private_bytes / 1048576 AS mb\nFROM iis_worker\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "HTTP.sys queue depth",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || instance AS series, currentqueuesize AS depth\nFROM http_queue\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || instance AS series, currentqueuesize AS depth\nFROM http_queue\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Rejected requests (http.sys)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host, rejectedrequests AS rejected\nFROM http_queue\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host, rejectedrequests AS rejected\nFROM http_queue\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Time in GC",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || instance AS series, \"time_in_gc\" AS pct\nFROM clr_memory\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || instance AS series, \"time_in_gc\" AS pct\nFROM clr_memory\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Lock contention rate",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || instance AS series, contention_rate_sec AS rate\nFROM clr_threads\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || instance AS series, contention_rate_sec AS rate\nFROM clr_threads\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Slow in-flight requests",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || app_pool AS series, slow_count\nFROM iis_live_requests\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || app_pool AS series, slow_count\nFROM iis_live_requests\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "HTTPERR reasons",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' / ' || reason AS series, count\nFROM iis_httperr\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' / ' || reason AS series, count\nFROM iis_httperr\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Disk free",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host || ' ' || drive AS series, percent_free\nFROM iis_disk\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host || ' ' || drive AS series, percent_free\nFROM iis_disk\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Collector errors per cycle",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "farmsight-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time, host, errors\nFROM iis_collector\nWHERE $__timeFilter(time)\nORDER BY time",
+          "query": "SELECT time, host, errors\nFROM iis_collector\nWHERE $__timeFilter(time)\nORDER BY time",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "farmsight-influx"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "cluster",
+        "type": "query",
+        "label": "Cluster",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "farmsight-influx"
+        },
+        "query": "SELECT DISTINCT cluster FROM iis_collector",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": false
+      }
+    ]
+  }
+}

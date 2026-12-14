@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------------
+# Run on the WINDOWS Docker host only (Docker Desktop in Windows-containers
+# mode, or Docker Engine on Windows Server). This is a separate Docker daemon
+# from whatever Linux host runs farmsight's own stack (postgres/api/
+# collector/web/grafana) - the two cannot share one compose file or network,
+# because Windows and Linux containers cannot run under the same daemon.
+#
+# Each node publishes its WinRM port to a DIFFERENT host port, because three
+# containers can't all bind host port 5985. farmsight will reach these
+# as <windows-host-ip>:15985 / :25985 / :35985, not by container-internal IP -
+# the Linux host running the collector has no route into this Windows host's
+# internal container NAT network, only to whatever's published on the host.
+#
+# Usage:
+#   docker compose -f docker-compose.iis-lab.yml build
+#   docker compose -f docker-compose.iis-lab.yml up -d
+#   docker compose -f docker-compose.iis-lab.yml ps      # check healthy
+#
+# Then in farmsight (Setup -> add node), for each node use:
+#   host       = <this Windows machine's IP, reachable from the farmsight
+#                 backend's network>
+#   winrm_port = 15985 / 25985 / 35985 (per node below)
+#   winrm_auth = ntlm  (the default - matches WINRM_USER/WINRM_PASSWORD below)
+#   username   = farmsight
+#   password   = FarmSightLab!2026   (change the build args below if you change this)
+# ---------------------------------------------------------------------------
+services:
+  iis-node-1:
+    build: .
+    image: farmsight-lab-node:latest
+    container_name: farmsight-lab-node-1
+    hostname: farmsight-lab-node-1
+    ports:
+      - "15985:5985"   # WinRM
+      - "18080:80"     # default site
+      - "18081:8081"   # LabSite
+    restart: unless-stopped
+
+  iis-node-2:
+    build: .
+    image: farmsight-lab-node:latest
+    container_name: farmsight-lab-node-2
+    hostname: farmsight-lab-node-2
+    ports:
+      - "25985:5985"
+      - "28080:80"
+      - "28081:8081"
+    restart: unless-stopped
+
+  iis-node-3:
+    build: .
+    image: farmsight-lab-node:latest
+    container_name: farmsight-lab-node-3
+    hostname: farmsight-lab-node-3
+    ports:
+      - "35985:5985"
+      - "38080:80"
+      - "38081:8081"
+    restart: unless-stopped

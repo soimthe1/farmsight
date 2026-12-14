@@ -1,0 +1,19 @@
+# Keeps the build context small and, more importantly, keeps anything
+# secret or machine-local out of the image layers entirely - a stray .env or
+# a developer's local virtualenv has no business being baked into an image
+# that gets docker save/load'd into a production estate.
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.env
+.git/
+.gitignore
+.env.*
+*.env
+*.tar
+logs/
+data/

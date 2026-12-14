@@ -1,0 +1,3399 @@
+/* ---------------------------------------------------------------------------
+   FarmSight - design tokens
+
+   Direction: an instrument panel, not a dashboard. The reference points are
+   avionics and NOC displays: warm night and gold (Amber Intelligence palette), dense, quiet until something matters,
+   with one signal colour that only appears when it has earned attention.
+   The palette is sampled from the FarmSight UI kit wireframes.
+
+   TWO THEMES, ONE STYLESHEET. Every rule below reads its colours from the
+   tokens in :root, and the light theme is nothing but a second set of values
+   for those same names under [data-theme='light']. That is the whole reason
+   no component rule names a colour directly: the day a surface needs to
+   change, it changes in one place for both themes instead of being hunted
+   through nine hundred lines. Dark is the default, because this runs on wall
+   displays in rooms that stay dark.
+
+   Everything directional uses CSS logical properties (inline-start/end,
+   margin-inline, padding-inline) rather than left/right, so switching to
+   Arabic flips the entire layout by setting dir="rtl" on <html> and nothing
+   else. This is the difference between an app that supports RTL and one that
+   has RTL bolted on.
+--------------------------------------------------------------------------- */
+
+
+:root {
+  color-scheme: dark;
+
+  /* --- surfaces -------------------------------------------------------- */
+  /* Five depths, each one step further from the viewer: the page, the chrome
+     that frames it, the cards on it, the raised things on those cards, and
+     the wells cut into them (inputs, chart beds). Anything that needs a sixth
+     depth is over-nested, not under-tokenised. */
+  --bg-base:      #13110e;
+  --bg-sunken:    #12100d;
+  --bg-panel:     #1f1b16;
+  --bg-raised:    #262119;
+  --bg-inset:     #13110e;
+  --bg-hover:     #332d23;
+  --border:       #3b3428;
+  --border-soft:  #2c271f;
+
+  /* --- text --- */
+  --text-primary: #f7f2e8;
+  --text-body:    #e0d8c9;
+  --text-muted:   #b4aa96;
+  --text-faint:   #8a8170;
+
+  /* --- signal: the brand gold (Amber Intelligence palette). Actions, focus
+         and the active page; never a state. Warning is orange for that reason:
+         gold on a badge would read as branding, not as a problem. --- */
+  --signal:       #e4b45e;
+  --signal-hover: #f0c675;
+  --signal-ink:   #1d1505;
+  --signal-dim:   #8a6d38;
+  --signal-wash:  rgba(228,180,94,0.12);
+
+  /* --- state --- */
+  --ok:           #24d9a8;
+  --ok-wash:      rgba(36, 217, 168, 0.11);
+  --ok-edge:      rgba(36, 217, 168, 0.28);
+  --warn:         #f07c3a;
+  --warn-wash:    rgba(240,124,58,0.12);
+  --warn-edge:    rgba(240,124,58,0.30);
+  --crit:         #ff6f68;
+  --crit-wash:    rgba(255, 111, 104, 0.13);
+  --crit-edge:    rgba(255, 111, 104, 0.30);
+  --info:         #3b97fd;
+  --info-wash:    rgba(59, 151, 253, 0.12);
+  --info-edge:    rgba(59, 151, 253, 0.28);
+  /* Pale gold (champagne) is reserved for the model: forecasts, the assistant, AI narration.
+     Keeping it off every measured value is what lets a glance separate what
+     was observed from what was inferred. */
+  --ai:           #f4deaa;
+  --ai-wash:      rgba(244,222,170,0.10);
+  --ai-edge:      rgba(244,222,170,0.32);
+  --unknown:      #7d7465;
+
+  /* --- navigation ------------------------------------------------------- */
+  /* Dark keeps the rail-and-raise treatment; light fills the pill with blue
+     (see the light block). Tokenised because the two themes genuinely differ
+     here rather than merely inverting. */
+  --nav-active-bg:   var(--bg-raised);
+  --nav-active-fg:   var(--text-primary);
+  --nav-active-rail: var(--signal);
+  --nav-active-icon: var(--signal);
+
+  /* --- charts ----------------------------------------------------------- */
+  --chart-grid: rgba(168,159,142,0.16);
+  --chart-axis: #7d7465;
+
+  /* --- type --- */
+  --font-ui:   'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  --font-ar:   'IBM Plex Sans Arabic', 'IBM Plex Sans', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --step--1: 0.75rem;
+  --step-0:  0.90625rem;
+  --step-1:  1rem;
+  --step-2:  1.25rem;
+  --step-3:  1.625rem;
+  --step-4:  2.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 3px;
+  --radius:    5px;
+  --radius-lg: 8px;
+
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25);
+  --nav-width: 268px;
+  --aside-width: 360px;
+  --header-height: 72px;
+}
+
+/* ---------------------------------------------------------------------------
+   Light theme
+
+   Not an inversion. The kit's light board is a blue-tinted white - warm greys
+   would fight the blue the status colours live in - and the accents are
+   darkened rather than reused, because a colour that reads as "signal" on a
+   near-black surface reads as "highlighter" on a near-white one. Every value
+   here was picked to clear 4.5:1 against the surface it sits on.
+--------------------------------------------------------------------------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-base:      #efe9dd;
+  --bg-sunken:    #f7f3ea;
+  --bg-panel:     #ffffff;
+  --bg-raised:    #fbf8f1;
+  --bg-inset:     #f7f3ea;
+  --bg-hover:     #f1ebde;
+  --border:       #ded3bf;
+  --border-soft:  #ebe3d3;
+
+  --text-primary: #17130d;
+  --text-body:    #2f281e;
+  --text-muted:   #5c5343;
+  --text-faint:   #81776a;
+
+  --signal:       #94650f;
+  --signal-hover: #7d550c;
+  --signal-ink:   #ffffff;
+  --signal-dim:   #d4b278;
+  --signal-wash:  rgba(148,101,15,0.10);
+
+  --ok:           #00a37a;
+  --ok-wash:      rgba(0, 163, 122, 0.10);
+  --ok-edge:      rgba(0, 163, 122, 0.28);
+  --warn:         #c2410c;
+  --warn-wash:    rgba(194,65,12,0.09);
+  --warn-edge:    rgba(194,65,12,0.26);
+  --crit:         #dc3a3a;
+  --crit-wash:    rgba(220, 58, 58, 0.09);
+  --crit-edge:    rgba(220, 58, 58, 0.26);
+  --info:         #1f74e0;
+  --info-wash:    rgba(31, 116, 224, 0.10);
+  --info-edge:    rgba(31, 116, 224, 0.26);
+  --ai:           #7a5418;
+  --ai-wash:      rgba(122,84,24,0.08);
+  --ai-edge:      rgba(122,84,24,0.28);
+  --unknown:      #8e8573;
+
+  /* The one place the two themes part company: the kit fills the active nav
+     item with solid blue on light, where the dark board uses an amber rail. */
+  --nav-active-bg:   #94650f;
+  --nav-active-fg:   #ffffff;
+  --nav-active-rail: transparent;
+  --nav-active-icon: #ffffff;
+
+  --chart-grid: rgba(107,98,82,0.16);
+  --chart-axis: #8e8573;
+
+  --shadow: 0 1px 2px rgba(16, 42, 71, 0.06), 0 8px 24px rgba(16, 42, 71, 0.07);
+}
+
+/* --------------------------------------------------------------------------- */
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-body);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Arabic swaps the family and nudges line-height - Arabic glyphs have taller
+   ascenders and need the extra leading to avoid looking cramped. */
+html[dir='rtl'] body {
+  font-family: var(--font-ar);
+  line-height: 1.7;
+}
+
+h1, h2, h3 {
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+
+html[dir='rtl'] h1,
+html[dir='rtl'] h2,
+html[dir='rtl'] h3 { letter-spacing: 0; }
+
+a { color: inherit; text-decoration: none; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-inset); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* --- numeric data is always monospaced and tabular, so columns of figures
+       line up and a changing value does not reflow its neighbours ---------- */
+.mono, .metric-value, td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  /* Numbers stay LTR even in Arabic layout - a reversed IP address or memory
+     figure is a real bug, not a stylistic choice. */
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Layout                                                                       */
+/* --------------------------------------------------------------------------- */
+.shell {
+  display: grid;
+  grid-template-columns: var(--nav-width) 1fr;
+  min-height: 100vh;
+}
+/* The assistant takes a column of its own rather than floating over the page.
+   Overlaying would mean covering the very thing being asked about, which is
+   the problem moving it out of the left-hand nav was meant to solve. */
+.shell.with-aside { grid-template-columns: var(--nav-width) 1fr var(--aside-width); }
+
+/* The brand chrome: warm night in BOTH themes, like the suite's other consoles,
+   so the sidebar carries the brand while the content follows the theme. The
+   tokens are re-declared here, so everything inside (user block, buttons)
+   reads them without a sidebar-specific rule. */
+.sidebar, .signin-brand, .topbar {
+  --bg-sunken: #12100d; --bg-inset: rgba(255, 255, 255, 0.05); --bg-panel: #201d17; --bg-raised: #2a251d;
+  --text-primary: #f4efe6; --text-body: #ded6c8; --text-muted: #b3a991; --text-faint: #8f8676;
+  --border: rgba(255, 255, 255, 0.08); --bg-hover: rgba(255, 255, 255, 0.05);
+  --signal: #e4b45e; --signal-wash: rgba(228, 180, 94, 0.12); --signal-dim: #8a6d38; --signal-ink: #1d1505;
+  color: var(--text-body);
+}
+.sidebar, .signin-brand {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(180deg, #201d17 0%, #171512 100%);
+}
+/* Brand art (brand folder art.svg, set as --brand-art by lib/brand.ts): one large copy of the mark,
+   faint and bleeding off the lower end corner, so the chrome carries the
+   brand without a pattern. Mirrored in Arabic. */
+.sidebar::before, .signin-brand::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.09;
+  background: var(--brand-art, none) no-repeat;
+  background-size: 125% auto; background-position: center bottom -40px;
+}
+.signin-brand::before { opacity: 0.08; background-size: 820px auto; background-position: right -260px bottom -190px; }
+html[dir='rtl'] .signin-brand::before { background-position: right -260px bottom -190px; }
+.sidebar::after, .signin-brand::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(420px 300px at 20% 105%, rgba(228, 180, 94, 0.22), transparent 70%);
+}
+html[dir='rtl'] .sidebar::before, html[dir='rtl'] .signin-brand::before { transform: scaleX(-1); }
+
+.sidebar {
+  border-inline-end: 1px solid #2c271e;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.brand-mark { width: 40px; height: 40px; flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name { color: var(--text-primary); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.14em; }
+.brand-name-ar { font-family: var(--font-ar); color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
+
+.nav { padding: 0 var(--space-3) var(--space-4); display: flex; flex-direction: column; flex: 1; overflow-y: auto; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0 var(--space-2); border-block-start: 1px solid var(--border); }
+.nav-group:first-child { border-block-start: 0; padding-block-start: 0; }
+.nav-heading { margin: 0 var(--space-3) var(--space-1); font-size: var(--step--1); font-weight: 600; color: var(--text-faint); }
+
+.nav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 7px var(--space-3);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: var(--text-body);
+  transition: background 0.12s, border-color 0.12s;
+}
+.nav-item svg { color: var(--signal); flex-shrink: 0; margin-block-start: 2px; }
+.nav-text { display: flex; flex-direction: column; min-width: 0; }
+.nav-label { font-size: var(--step-0); font-weight: 600; color: var(--text-primary); }
+.nav-desc { font-size: 0.72rem; line-height: 1.35; color: var(--text-muted); }
+.nav-item:hover { background: var(--bg-hover); }
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(228, 180, 94, 0.30), rgba(228, 180, 94, 0.08));
+  border-color: rgba(228, 180, 94, 0.55);
+  box-shadow: 0 0 18px -6px rgba(228, 180, 94, 0.6);
+}
+.nav-item.active svg { color: #f4deaa; }
+.nav-badge {
+  margin-inline-start: auto;
+  align-self: center;
+  background: var(--crit);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9px;
+}
+
+.nav-foot {
+  padding: var(--space-3);
+  border-block-start: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.main { display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  min-height: 72px;
+  border-block-end: 1px solid #2c271e;
+  /* chrome in both themes, like the sidebar (suite standard) */
+  background: linear-gradient(90deg, #201d17, #171512);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-5);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-page { flex: 1 0 auto; min-width: 0; }  /* the page name never truncates; the search box gives way */
+.topbar-page h1 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-page p { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the page title lives in the top bar now; page heads keep only their actions */
+.page-head h1, .page-head .page-sub { display: none; }
+.page-head { justify-content: flex-end; }
+.page-head:not(:has(> :not(div:first-child))) { margin: 0; }
+@media (max-width: 1400px) { .topbar-page p { display: none; } }
+
+.content { padding: var(--space-5); flex: 1; }
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+  flex-wrap: wrap;
+}
+.page-sub { color: var(--text-muted); font-size: var(--step-0); margin-block-start: var(--space-1); }
+
+/* --------------------------------------------------------------------------- */
+/* Panels & controls                                                            */
+/* --------------------------------------------------------------------------- */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.panel-head {
+  padding: var(--space-4) var(--space-5);
+  border-block-end: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.panel-title { color: var(--text-primary); font-weight: 600; font-size: var(--step-0); }
+.panel-body { padding: var(--space-5); }
+
+.eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  font-weight: 500;
+}
+html[dir='rtl'] .eyebrow { letter-spacing: 0; }
+
+.grid { display: grid; gap: var(--space-4); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+
+.stat { padding: var(--space-4) var(--space-5); }
+.stat-label { color: var(--text-muted); font-size: var(--step--1); }
+.stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step-4);
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-block-start: var(--space-2);
+  direction: ltr;
+}
+.stat-value.crit { color: var(--crit); }
+.stat-value.warn { color: var(--warn); }
+.stat-value.ok   { color: var(--ok); }
+/* Overview tiles are links. They need to look like it - a bare cursor change
+   is not enough of a signal that a number is a doorway to the page behind it. */
+a.stat-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+a.stat-link:hover {
+  border-color: var(--signal);
+  transform: translateY(-1px);
+}
+a.stat-link:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.stat-note { color: var(--text-faint); font-size: var(--step--1); margin-block-start: var(--space-1); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--text-body);
+  font-size: var(--step-0);
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--text-faint); }
+.btn-primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--signal-hover);
+  border-color: var(--signal-hover);
+  color: var(--signal-ink);
+}
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+.btn-ghost:hover { background: var(--bg-raised); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--step--1); }
+
+input, select, textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font: inherit;
+  transition: border-color 0.12s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--signal); outline: none; }
+input::placeholder { color: var(--text-faint); }
+
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field label { color: var(--text-muted); font-size: var(--step--1); }
+.field-hint { color: var(--text-faint); font-size: var(--step--1); }
+
+/* --------------------------------------------------------------------------- */
+/* State indicators                                                             */
+/* --------------------------------------------------------------------------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3);
+  border-radius: 99px;
+  font-size: var(--step--1);
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.pill-ok      { background: var(--ok-wash);   color: var(--ok);      border-color: var(--ok-edge); }
+.pill-warn    { background: var(--warn-wash); color: var(--warn);    border-color: var(--warn-edge); }
+.pill-crit    { background: var(--crit-wash); color: var(--crit);    border-color: var(--crit-edge); }
+.pill-info    { background: var(--info-wash); color: var(--info);    border-color: var(--info-edge); }
+.pill-unknown { background: var(--bg-hover); color: var(--text-muted); border-color: var(--border); }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-ok { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-crit { background: var(--crit); }
+.dot-unknown { background: var(--unknown); }
+
+/* Only critical pulses. If everything moves, movement stops meaning anything. */
+.dot-crit.live {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227,81,86,0.5); }
+  50%      { box-shadow: 0 0 0 5px rgba(227,81,86,0); }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Tables                                                                       */
+/* --------------------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
+thead th {
+  text-align: start;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-faint);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+html[dir='rtl'] thead th { letter-spacing: 0; }
+tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+tbody tr:hover { background: var(--bg-raised); }
+tbody tr:last-child td { border-block-end: none; }
+
+.empty {
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  color: var(--text-muted);
+}
+.empty-title { color: var(--text-primary); font-weight: 600; margin-block-end: var(--space-2); }
+
+/* --------------------------------------------------------------------------- */
+/* Signature element: the node deviation strip                                  */
+/*                                                                              */
+/* Every node in a cluster gets one column. The bar shows how far that node sits */
+/* from the peer median for the selected metric. A healthy cluster is a flat     */
+/* row of stubs; one sick node is a single tall bar. The point is that you read  */
+/* the shape before you read any number.                                         */
+/* --------------------------------------------------------------------------- */
+.deviation-strip {
+  position: relative;   /* anchors the median line to the strip */
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  background: var(--border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 168px;
+}
+
+.deviation-node {
+  flex: 1;
+  min-width: 62px;
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  position: relative;
+  transition: background 0.15s;
+}
+.deviation-node:hover { background: var(--bg-raised); }
+.deviation-node.outlier { background: var(--crit-wash); }
+
+/* The median line runs across every column at the same height, so a bar that
+   crosses it is visibly out of family. */
+.deviation-median {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1px dashed var(--text-faint);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.deviation-median-label {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  transform: translateY(-100%);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-faint);
+  direction: ltr;
+}
+
+.deviation-track {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-block-end: var(--space-2);
+}
+.deviation-bar {
+  width: 60%;
+  min-height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ok);
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
+}
+.deviation-bar.warn { background: var(--signal); }
+.deviation-bar.crit { background: var(--crit); }
+
+.deviation-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+  color: var(--text-primary);
+  text-align: center;
+  direction: ltr;
+}
+.deviation-host {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  margin-block-start: 2px;
+}
+.deviation-delta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-align: center;
+  direction: ltr;
+  margin-block-start: 1px;
+}
+.deviation-delta.up   { color: var(--crit); }
+.deviation-delta.down { color: var(--info); }
+.deviation-delta.flat { color: var(--text-faint); }
+
+/* --------------------------------------------------------------------------- */
+/* Incidents                                                                    */
+/* --------------------------------------------------------------------------- */
+.incident {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  overflow: hidden;
+  /* The severity edge is the fastest read in the list. */
+  border-inline-start: 3px solid var(--unknown);
+}
+.incident.critical { border-inline-start-color: var(--crit); }
+.incident.warning  { border-inline-start-color: var(--warn); }
+.incident.info     { border-inline-start-color: var(--info); }
+
+.incident-head {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  cursor: pointer;
+}
+.incident-title { color: var(--text-primary); font-weight: 600; }
+.incident-meta {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--text-faint);
+  font-size: var(--step--1);
+  margin-block-start: var(--space-2);
+}
+.incident-body { padding: 0 var(--space-5) var(--space-5); }
+
+.narrative {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.rec {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-block-end: 1px solid var(--border-soft);
+}
+.rec:last-child { border-block-end: none; }
+.rec-num {
+  font-family: var(--font-mono);
+  color: var(--signal);
+  font-size: var(--step--1);
+  flex-shrink: 0;
+  padding-block-start: 2px;
+}
+.rec-action { color: var(--text-primary); }
+.rec-why { color: var(--text-muted); font-size: var(--step--1); margin-block-start: var(--space-1); }
+
+.evidence {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  overflow-x: auto;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  direction: ltr;
+  text-align: start;
+}
+
+.forecast-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-dim);
+  color: var(--signal);
+  font-size: var(--step--1);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Sign in                                                                      */
+/* --------------------------------------------------------------------------- */
+.signin {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);
+  background: var(--bg-base);
+}
+/* the brand board: chrome background and flock art come from the .signin-brand
+   rules shared with the sidebar (Layout section) */
+.signin-brand {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: var(--space-6);
+}
+.signin-brand .brand-mark, .signin-brand img { filter: drop-shadow(0 12px 32px rgba(228, 180, 94, 0.35)); }
+.signin-brand-ar {
+  margin-block-start: var(--space-4);
+  font-family: var(--font-ar); font-size: 4.25rem; font-weight: 700; line-height: 1.1;
+  background: linear-gradient(90deg, #f4deaa, #e4b45e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.signin-brand-en {
+  font-size: 1.7rem; font-weight: 700; letter-spacing: 0.32em; padding-inline-start: 0.32em;
+  color: #f4deaa;
+}
+.signin-brand-tag { margin-block-start: var(--space-4); font-size: var(--step-0); color: var(--text-muted); }
+
+.signin-side { position: relative; display: grid; place-items: center; padding: 72px var(--space-5) var(--space-5); }
+.signin-switches {
+  position: absolute; inset-block-start: var(--space-4); inset-inline: var(--space-4);
+  display: flex; justify-content: space-between; gap: var(--space-2);
+}
+.login-card {
+  width: 100%; max-width: 400px;
+  padding: 30px 28px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.55);
+}
+.login-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); margin-block-end: var(--space-5); }
+.login-title { margin: var(--space-1) 0 0; display: flex; gap: var(--space-3); align-items: baseline; font-size: var(--step-2); font-weight: 700; letter-spacing: 0.08em; color: var(--text-primary); }
+.login-title [lang='ar'] { font-family: var(--font-ar); letter-spacing: 0; color: var(--signal); }
+.login-sub { color: var(--text-muted); font-size: var(--step-0); margin: 0; }
+.login-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.login-form label { display: flex; gap: var(--space-3); align-items: baseline; }
+.login-alt { color: var(--text-faint); font-weight: 400; }
+.login-alt[lang='ar'] { font-family: var(--font-ar); }
+.login-form input { min-block-size: 44px; }
+.login-submit {
+  justify-content: center; min-block-size: 46px; margin-block-start: var(--space-2);
+  background: linear-gradient(135deg, var(--signal), color-mix(in srgb, var(--signal) 72%, #f4deaa));
+  border-color: transparent;
+}
+.login-error {
+  padding: var(--space-3) var(--space-4);
+  background: var(--crit-wash);
+  border: 1px solid var(--crit-edge);
+  border-radius: var(--radius);
+  color: var(--crit);
+  font-size: var(--step--1);
+}
+@media (max-width: 900px) {
+  .signin { grid-template-columns: 1fr; }
+  .signin-brand { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-card { animation: login-rise 0.45s ease-out both; }
+  @keyframes login-rise { from { opacity: 0; transform: translateY(8px); } }
+}
+
+
+/* Superseded by .segmented, which both the language and theme switches use -
+   kept only so any markup still carrying the old class does not lose its
+   framing. */
+.lang-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.lang-toggle button { padding: var(--space-1) var(--space-3); font-size: var(--step--1); color: var(--text-muted); background: transparent; }
+.lang-toggle button.active { background: var(--signal-wash); color: var(--signal); }
+
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--signal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.embed-frame {
+  width: 100%;
+  min-height: 78vh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; overflow-x: auto; }
+  .nav, .nav-group { flex-direction: row; padding: 0; border: 0; }
+  .nav-heading, .nav-desc, .nav-foot { display: none; }
+  .nav-item { white-space: nowrap; align-items: center; }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Ask FarmSight - the read-only assistant                                         */
+/*                                                                              */
+/* Deliberately plain: this is a tool for grounded answers, not a consumer chat  */
+/* product, so there is no avatar, no bubble tails, no typing-dots theatre -     */
+/* just a label, the answer, and what it was grounded in.                       */
+/* --------------------------------------------------------------------------- */
+.chat-scope {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-dim);
+  border-radius: var(--radius);
+  color: var(--signal);
+  font-size: var(--step--1);
+}
+.chat-scope span { flex: 1; }
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 62vh;
+  min-height: 420px;
+}
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.chat-empty {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 320px;
+}
+
+.chat-msg { max-width: 80%; }
+.chat-msg.chat-user { align-self: flex-end; text-align: end; }
+.chat-msg.chat-assistant { align-self: flex-start; }
+
+.chat-msg-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-block-end: 2px;
+}
+html[dir='rtl'] .chat-msg-label { letter-spacing: 0; }
+
+.chat-msg-body {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.chat-user .chat-msg-body {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  display: inline-block;
+}
+.chat-assistant .chat-msg-body {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  color: var(--text-body);
+}
+.chat-thinking .chat-msg-body,
+.chat-thinking { display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
+
+.chat-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-2);
+}
+
+.chat-caveats {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: 1.1em;
+  color: var(--text-faint);
+  font-size: var(--step--1);
+}
+.chat-caveats li { margin-block-end: 2px; }
+
+.chat-input-row {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-block-start: 1px solid var(--border);
+}
+.chat-input-row input { flex: 1; }
+
+/* --------------------------------------------------------------------------- */
+/* Fleet reports                                                                */
+/* --------------------------------------------------------------------------- */
+.report-highlights {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  color: var(--text-body);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Incident memory - similar past incidents                                     */
+/* --------------------------------------------------------------------------- */
+.similar-incident {
+  padding: var(--space-3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.similar-incident-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.similar-incident-resolution {
+  margin-block-start: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Setup                                                                        */
+/*                                                                              */
+/* Setup is the one page an operator meets before they know any of the words on  */
+/* it. It is laid out as a numbered sequence with the vocabulary explained up    */
+/* front, because "add a node to a cluster with a credential" means nothing to   */
+/* someone who has not read the manual - and there is no manual.                 */
+/* --------------------------------------------------------------------------- */
+.setup-primer { margin-block-end: var(--space-5); border-color: var(--border-soft); }
+.setup-primer-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-body);
+  margin-block-end: var(--space-4);
+}
+.setup-primer-lead svg { color: var(--signal); flex-shrink: 0; }
+.setup-primer-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.setup-primer-card {
+  padding: var(--space-4);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.setup-primer-what {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-block: var(--space-2) var(--space-2);
+}
+
+.setup-step { margin-block-end: var(--space-5); }
+.setup-step .panel-head { gap: var(--space-3); }
+/* The number carries the sequence. It turns into a tick when the step is
+   satisfied, so the page answers "what do I still have to do" at a glance. */
+.setup-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.setup-step-n.done { background: var(--ok-wash); border-color: var(--ok-edge); color: var(--ok); }
+.setup-step .panel-title { flex: 1; }
+
+.setup-blurb {
+  color: var(--text-muted);
+  font-size: var(--step-0);
+  max-width: 78ch;
+  margin-block-end: var(--space-4);
+}
+
+/* An edited row expands in place rather than opening a dialog: the surrounding
+   rows stay visible, which is what tells you whether the name you are typing
+   is already taken. */
+.setup-edit-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4) var(--space-3);
+  /* Tops, not bottoms: the fields carry hints of very different lengths, and
+     bottom-aligning them leaves the inputs on a ragged line. */
+  align-items: start;
+  padding: var(--space-4);
+  background: var(--bg-inset);
+  border: 1px solid var(--signal);
+  border-radius: var(--radius);
+}
+/* The actions take their own full-width line so Save never ends up tucked
+   between two fields where it reads as part of the form. */
+.setup-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--border-soft);
+}
+
+.setup-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.setup-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  margin-block-start: var(--space-2);
+}
+.setup-check input { width: auto; }
+
+/* Fields in an add form carry hints of different lengths, so bottom-aligning
+   them staggers the inputs. Align the tops instead and give the action its own
+   row. */
+.setup-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+/* ===========================================================================
+   UI KIT COMPONENTS
+   Everything below is the vocabulary of the FarmSight design board:
+   the pieces each screen is assembled from, rather than per-page styling.
+   =========================================================================== */
+
+/* --------------------------------------------------------------------------- */
+/* Top bar: brand, search, and the controls that belong to the whole app        */
+/* --------------------------------------------------------------------------- */
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 0 auto;
+}
+.topbar .topbar-search { min-width: 160px; width: 320px; flex: 0 1 320px; min-height: 40px; border-radius: 10px; }
+
+/* Theme: Light | Dark segmented, the chosen half filled with the brand metal. */
+.seg-switch { display: inline-flex; height: 40px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-inset); }
+.seg-switch button { width: 40px; display: grid; place-items: center; color: var(--text-muted); background: transparent; border: 0; cursor: pointer; }
+.seg-switch button + button { border-inline-start: 1px solid var(--border); }
+.seg-switch button:hover:not([aria-pressed='true']) { color: var(--text-primary); background: var(--bg-hover); }
+.seg-switch button[aria-pressed='true'] { background: linear-gradient(135deg, #f4deaa, #e4b45e); color: #1d1505; }
+/* Language: "EN | عربي", current one emphasised. */
+.lang-seg button { width: auto; min-width: 46px; padding: 0 12px; font-weight: 700; font-size: 13px; }
+.lang-seg button[lang='ar'] { font-family: var(--font-ar); font-size: 14px; }
+
+/* Account: avatar, name, role, chevron in a bordered box; opens a panel. */
+.umenu { position: relative; }
+.umenu > summary { list-style: none; cursor: pointer; }
+.umenu > summary::-webkit-details-marker { display: none; }
+.um-chip { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding-block: 3px; padding-inline: 3px 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-inset); color: var(--text-primary); }
+.um-chip:hover, .umenu[open] > .um-chip { border-color: var(--signal-dim); }
+.um-avatar { width: 34px; height: 34px; flex: none; border-radius: 8px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #f4deaa, #e4b45e); color: #1d1505; font-size: 12px; font-weight: 700; }
+.um-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; text-align: start; }
+.um-text b { font-size: 13px; font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.um-text small { font-size: 11px; color: var(--text-muted); }
+.um-caret { color: var(--text-muted); transition: transform 0.15s; }
+.umenu[open] .um-caret { transform: rotate(180deg); }
+.um-panel { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 40; width: 280px;
+  background: #201d17; border: 1px solid #3a3327; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7); }
+.um-id { display: flex; align-items: center; gap: 12px; padding: 16px;
+  background: linear-gradient(135deg, rgba(228, 180, 94, 0.14), rgba(228, 180, 94, 0.03)); }
+.um-avatar-lg { width: 44px; height: 44px; font-size: 15px; border-radius: 10px; }
+.um-role { align-self: flex-start; margin-block-start: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--signal-wash); color: var(--signal); }
+.um-foot { padding: 10px 12px 12px; border-block-start: 1px solid var(--border); }
+.um-foot .btn { width: 100%; justify-content: center; }
+.um-signout:hover { color: var(--crit); border-color: var(--crit-edge); }
+@media (max-width: 1360px) { .um-chip .um-text, .um-chip .um-caret { display: none; } .um-chip { padding: 3px; } }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* An unread marker, not a count. The number of open incidents is on the
+   Incidents item in the sidebar already; repeating it here would be two
+   sources for one truth. */
+.icon-btn-dot::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--crit);
+  border: 1.5px solid var(--bg-sunken);
+}
+
+/* Global search. Collapses to its icon under 1100px, where the page title and
+   the primary action have the better claim on the space. */
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 260px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-faint);
+  transition: border-color 0.12s;
+}
+.topbar-search:focus-within { border-color: var(--signal); }
+.topbar-search input {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text-primary);
+}
+.topbar-search input:focus { outline: none; }
+
+/* A two-state switch: EN/AR, dark/light. Same control, same affordance. */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-inset);
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  background: transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.segmented button:hover { color: var(--text-body); }
+.segmented button.active {
+  background: var(--signal-wash);
+  color: var(--signal);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Stat tile                                                                    */
+/*                                                                              */
+/* A number, what it counts, and the one fact that changes how you read it.     */
+/* The icon is tinted by state so the row can be scanned by colour before any   */
+/* figure is read.                                                              */
+/* --------------------------------------------------------------------------- */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+a.tile { text-decoration: none; color: inherit; transition: border-color 0.12s, transform 0.12s; }
+a.tile:hover { border-color: var(--signal); transform: translateY(-1px); }
+
+/* An interactive tile has to look interactive before it is hovered, or the
+   only people who discover it are the ones who happened to drag a cursor
+   across it. The cursor and the lifted border do that work. */
+button.tile {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.12s;
+}
+button.tile:hover { border-color: var(--signal); transform: translateY(-1px); }
+button.tile:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* The tile whose filter is in effect. Marked on the inline edge rather than
+   with a fill, so the row of tiles still reads as a row of figures and not as
+   a set of buttons one of which happens to be selected. */
+.tile-active {
+  border-color: var(--signal);
+  box-shadow: inset 2px 0 0 var(--signal);
+}
+[dir='rtl'] .tile-active { box-shadow: inset -2px 0 0 var(--signal); }
+
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+.tile-label { color: var(--text-muted); font-size: var(--step--1); }
+.tile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.tile-value {
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.tile-value.ok   { color: var(--ok); }
+.tile-value.warn { color: var(--warn); }
+.tile-value.crit { color: var(--crit); }
+.tile-value.ai   { color: var(--ai); }
+
+.tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+.tile-icon.ok   { background: var(--ok-wash);   color: var(--ok);   border: 1px solid var(--ok-edge); }
+.tile-icon.warn { background: var(--warn-wash); color: var(--warn); border: 1px solid var(--warn-edge); }
+.tile-icon.crit { background: var(--crit-wash); color: var(--crit); border: 1px solid var(--crit-edge); }
+.tile-icon.info { background: var(--info-wash); color: var(--info); border: 1px solid var(--info-edge); }
+.tile-icon.ai   { background: var(--ai-wash);   color: var(--ai);   border: 1px solid var(--ai-edge); }
+
+.tile-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.tile-foot.ok   { color: var(--ok); }
+.tile-foot.crit { color: var(--crit); }
+
+/* --------------------------------------------------------------------------- */
+/* Gauge - the health rings                                                     */
+/*                                                                              */
+/* A ring is the right mark for a bounded percentage: full and empty are both   */
+/* visible without an axis. An unmeasured ring is drawn as an empty track with  */
+/* a dash in it, never as 0% - "no reading" and "zero" are different claims,    */
+/* and conflating them on a monitoring tool is the worst kind of lie.           */
+/* --------------------------------------------------------------------------- */
+.gauge-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-4);
+}
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.gauge-ring { position: relative; display: grid; place-items: center; }
+.gauge-ring svg { display: block; transform: rotate(-90deg); }
+.gauge-track { stroke: var(--border); }
+.gauge-value-arc { transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.gauge-centre {
+  position: absolute;
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.gauge-centre.empty { color: var(--text-faint); font-weight: 400; }
+.gauge-label { color: var(--text-muted); font-size: var(--step--1); text-align: center; }
+
+/* --------------------------------------------------------------------------- */
+/* Tabs                                                                         */
+/* --------------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-block-end: 1px solid var(--border);
+  margin-block-end: var(--space-5);
+  overflow-x: auto;
+}
+.tab {
+  padding: var(--space-3) 0;
+  color: var(--text-muted);
+  font-size: var(--step-0);
+  white-space: nowrap;
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.tab:hover { color: var(--text-body); }
+.tab.active {
+  color: var(--text-primary);
+  border-block-end-color: var(--signal);
+  font-weight: 600;
+}
+.tab-count {
+  margin-inline-start: var(--space-2);
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+/* Pill-shaped filter tabs, for the incident list where the tabs are a filter
+   rather than a change of view. */
+.chip-tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.chip-tab {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  font-size: var(--step-0);
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.chip-tab:hover { color: var(--text-body); border-color: var(--text-faint); }
+.chip-tab.active {
+  background: var(--signal-wash);
+  border-color: var(--signal-dim);
+  color: var(--signal);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Severity chip - the incident table's first column                            */
+/* --------------------------------------------------------------------------- */
+.sev {
+  display: inline-block;
+  min-width: 70px;
+  text-align: center;
+  padding: 3px var(--space-3);
+  border-radius: var(--radius);
+  font-size: var(--step--1);
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.sev-critical { background: var(--crit-wash); color: var(--crit); border-color: var(--crit-edge); }
+.sev-warning  { background: var(--warn-wash); color: var(--warn); border-color: var(--warn-edge); }
+.sev-info     { background: var(--info-wash); color: var(--info); border-color: var(--info-edge); }
+
+/* --------------------------------------------------------------------------- */
+/* Meter - resource utilisation bars                                            */
+/* --------------------------------------------------------------------------- */
+.meter-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.meter {
+  display: grid;
+  grid-template-columns: 20px 90px 1fr 50px;
+  align-items: center;
+  gap: var(--space-3);
+}
+.meter-icon { color: var(--text-muted); display: inline-flex; }
+.meter-label { color: var(--text-body); font-size: var(--step-0); }
+.meter-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.meter-value {
+  text-align: end;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-size: var(--step-0);
+  direction: ltr;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Check list - the IIS health panel                                            */
+/* --------------------------------------------------------------------------- */
+.check-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.check-label { flex: 1; color: var(--text-body); }
+
+/* --------------------------------------------------------------------------- */
+/* Activity feed                                                                */
+/* --------------------------------------------------------------------------- */
+.activity { display: flex; flex-direction: column; }
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-block-end: 1px solid var(--border-soft);
+}
+.activity-item:last-child { border-block-end: none; }
+.activity-text { flex: 1; color: var(--text-body); min-width: 0; }
+.activity-time { color: var(--text-faint); font-size: var(--step--1); white-space: nowrap; }
+
+/* --------------------------------------------------------------------------- */
+/* Chart frame                                                                  */
+/* --------------------------------------------------------------------------- */
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+  flex-wrap: wrap;
+}
+.chart-title { color: var(--text-primary); font-weight: 600; }
+.chart-legend {
+  display: flex;
+  gap: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chart-empty {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  color: var(--text-faint);
+  font-size: var(--step--1);
+  text-align: center;
+  padding: var(--space-4);
+}
+
+/* The figure beside a chart: the single number the shape is evidence for. */
+.chart-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-5);
+  border-inline-start: 1px solid var(--border-soft);
+  min-width: 150px;
+}
+.readout-value {
+  font-size: var(--step-3);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.readout-label { color: var(--text-muted); font-size: var(--step--1); }
+.readout-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--step--1);
+  margin-block-start: var(--space-2);
+}
+.readout-delta.up { color: var(--ok); }
+.readout-delta.down { color: var(--crit); }
+.readout-delta.flat { color: var(--text-faint); }
+
+/* --------------------------------------------------------------------------- */
+/* AI insight card                                                              */
+/*                                                                              */
+/* Violet-edged wherever it appears, so a generated statement never passes for  */
+/* a measured one.                                                              */
+/* --------------------------------------------------------------------------- */
+.ai-card {
+  background: var(--ai-wash);
+  border: 1px solid var(--ai-edge);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ai-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ai);
+  font-weight: 600;
+}
+.ai-card-body { color: var(--text-body); line-height: 1.6; }
+
+.ai-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  background: var(--ai-wash);
+  border: 1px solid var(--ai-edge);
+  color: var(--ai);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Entity card - a cluster, a node: identity, state, and its counts             */
+/* --------------------------------------------------------------------------- */
+.entity-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+.entity-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius);
+  background: var(--info-wash);
+  border: 1px solid var(--info-edge);
+  color: var(--info);
+  flex-shrink: 0;
+}
+.entity-id { flex: 1; min-width: 180px; }
+.entity-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font-size: var(--step-1);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.entity-meta { color: var(--text-muted); font-size: var(--step--1); margin-block-start: var(--space-1); }
+.entity-counts { display: flex; gap: var(--space-6); }
+/* Label above value, not beside it - side by side the two run together into
+   "NODES2" at the sizes these are drawn at. */
+.entity-counts > span { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.entity-count-label {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+html[dir='rtl'] .entity-count-label { letter-spacing: 0; }
+.entity-count-value {
+  color: var(--text-primary);
+  font-size: var(--step-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Detail header - the node/incident title block                                */
+/* --------------------------------------------------------------------------- */
+.detail-head { margin-block-end: var(--space-5); }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--step-0);
+  margin-block-end: var(--space-3);
+}
+.back-link:hover { color: var(--text-primary); }
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.detail-title {
+  color: var(--text-primary);
+  font-size: var(--step-3);
+  font-weight: 600;
+  margin: 0;
+}
+.detail-facts {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--step-0);
+  margin-block-start: var(--space-2);
+}
+.detail-facts span:not(:last-child)::after {
+  content: '|';
+  margin-inline-start: var(--space-3);
+  color: var(--border);
+}
+
+/* A labelled column of facts beside a detail view. */
+.meta-rail { display: flex; flex-direction: column; gap: var(--space-4); }
+.meta-item { display: flex; flex-direction: column; gap: var(--space-1); }
+.meta-label { color: var(--text-muted); font-size: var(--step--1); }
+.meta-value {
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Suggestion chips - the assistant's follow-up prompts                         */
+/* --------------------------------------------------------------------------- */
+.suggestions { display: flex; gap: var(--space-2); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-4); }
+.suggestion {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 99px;
+  border: 1px solid var(--info-edge);
+  background: var(--info-wash);
+  color: var(--info);
+  font-size: var(--step--1);
+  transition: background 0.12s;
+}
+.suggestion:hover { background: var(--bg-hover); }
+
+@media (max-width: 1100px) {
+  .topbar-search { display: none; }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Assistant panel                                                              */
+/*                                                                              */
+/* Docked to the side, full height, scrolling independently of the page. It is  */
+/* a column of the shell grid, so opening it narrows the content rather than    */
+/* covering it - you can read an incident and ask about it at the same time.    */
+/* --------------------------------------------------------------------------- */
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-sunken);
+  border-inline-start: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-width: 0;
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--header-height);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--border);
+  color: var(--ai);
+  flex-shrink: 0;
+}
+.assistant-title {
+  flex: 1;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--step-0);
+}
+
+.assistant-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The empty state does the work here: someone who has never used it does not
+   know what it can answer, and a blank box teaches them nothing. */
+.assistant-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+}
+.assistant-orb {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ai-wash);
+  border: 1px solid var(--ai-edge);
+  color: var(--ai);
+  margin-block-end: var(--space-3);
+}
+.assistant-greeting h3 { color: var(--text-primary); font-size: var(--step-1); }
+.assistant-greeting p {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  margin: 0;
+}
+.assistant-try {
+  align-self: flex-start;
+  color: var(--text-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  margin-block-start: var(--space-5);
+}
+.assistant-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin-block-start: var(--space-3);
+}
+.assistant-suggestions .suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: start;
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-body);
+  background: var(--bg-panel);
+  border-color: var(--border);
+  font-size: var(--step-0);
+}
+.assistant-suggestions .suggestion:hover {
+  border-color: var(--ai-edge);
+  background: var(--ai-wash);
+  color: var(--text-primary);
+}
+.assistant-suggestions .suggestion svg { color: var(--ai); flex-shrink: 0; }
+
+/* In a 360px column the two-sided chat layout stops working, so messages run
+   full width and the label carries who is speaking. */
+.assistant-panel .chat-msg { max-width: 100%; }
+.assistant-panel .chat-msg.chat-user { align-self: stretch; text-align: start; }
+.assistant-panel .chat-user .chat-msg-body { display: block; }
+
+.assistant-compose {
+  border-block-start: 1px solid var(--border);
+  padding: var(--space-4);
+  flex-shrink: 0;
+}
+.assistant-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1);
+  padding-inline-start: var(--space-3);
+}
+.assistant-input:focus-within { border-color: var(--ai); }
+.assistant-input input { border: none; background: transparent; padding: var(--space-2) 0; }
+.assistant-input input:focus { outline: none; }
+.assistant-disclaimer {
+  color: var(--text-faint);
+  font-size: var(--step--1);
+  margin: var(--space-3) 0 0;
+  line-height: 1.5;
+}
+
+.assistant-open svg { color: var(--ai); }
+
+.pill-ai { background: var(--ai-wash); color: var(--ai); border-color: var(--ai-edge); }
+
+/* --------------------------------------------------------------------------- */
+/* Signed-in user                                                               */
+/* --------------------------------------------------------------------------- */
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.nav-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-dim);
+  color: var(--signal);
+  font-size: 0.65rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.nav-user-name {
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  .assistant-open-label { display: none; }
+}
+
+/* Below this the three-column shell stops fitting, so the panel goes back to
+   covering the page - on a screen this narrow there was never room to read
+   both at once anyway. */
+@media (max-width: 1100px) {
+  .shell.with-aside { grid-template-columns: var(--nav-width) 1fr; }
+  .assistant-panel {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(var(--aside-width), 92vw);
+    z-index: 40;
+    box-shadow: var(--shadow);
+  }
+}
+
+.time-range {
+  width: auto;
+  min-width: 140px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--step--1);
+  color: var(--text-body);
+  background: var(--bg-inset);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Overview                                                                     */
+/* --------------------------------------------------------------------------- */
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.trend-layout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-5);
+  align-items: center;
+}
+.trend-chart { min-width: 0; }
+.trend-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--step-0);
+}
+.trend-split b { font-family: var(--font-mono); margin-inline-end: var(--space-2); }
+
+/* The rings get the room; the generated sentence beside them is a summary, not
+   a fifth measurement, so it takes the narrower column. */
+.overview-health { grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); }
+
+@media (max-width: 1000px) {
+  .trend-layout { grid-template-columns: 1fr; }
+  .chart-readout {
+    border-inline-start: none;
+    padding-inline-start: 0;
+    border-block-start: 1px solid var(--border-soft);
+    padding-block-start: var(--space-4);
+  }
+  .overview-health { grid-template-columns: 1fr; }
+}
+
+/* Recharts draws its own SVG text; these keep it on the type ramp. */
+.recharts-cartesian-axis-tick text { fill: var(--chart-axis); }
+.recharts-default-tooltip { background: var(--bg-panel) !important; }
+
+.cluster-search { min-width: 0; width: 100%; max-width: 520px; }
+.panel-controls {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-block-end: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Incidents                                                                    */
+/* --------------------------------------------------------------------------- */
+.incident-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+  flex-wrap: wrap;
+}
+.incident-table tbody tr:hover { background: var(--bg-hover); }
+.incident-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+  flex-wrap: wrap;
+}
+/* Tabs on the left, the unchanging facts on the right: switching tab should
+   never cost you the node the incident is about. */
+.incident-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .incident-layout { grid-template-columns: 1fr; }
+}
+
+/* A dash is "no value", so it must not inherit a state colour - a green dash
+   reads as a healthy measurement rather than a missing one. */
+.tile-value.plain, .tile-value:not(.ok):not(.warn):not(.crit):not(.ai) { color: var(--text-primary); }
+.panel-head { flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------- */
+/* Timeline                                                                     */
+/*                                                                              */
+/* The rail is what makes this readable as a sequence rather than a list: the   */
+/* eye follows the line down and the icons hang off it, so two events three     */
+/* minutes apart visibly belong together.                                       */
+/* --------------------------------------------------------------------------- */
+.timeline { position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 13px;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.timeline-icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  z-index: 1;
+}
+.timeline-icon.tone-warning  { border-color: var(--warn-edge); color: var(--warn); background: var(--warn-wash); }
+.timeline-icon.tone-critical { border-color: var(--crit-edge); color: var(--crit); background: var(--crit-wash); }
+.timeline-body { flex: 1; min-width: 0; }
+.timeline-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  color: var(--text-primary);
+}
+.timeline-entity {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+}
+.timeline-detail {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  margin-block-start: var(--space-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.timeline-meta {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--text-faint);
+  font-size: var(--step--1);
+  margin-block-start: var(--space-1);
+}
+.timeline-time { color: var(--text-faint); font-size: var(--step--1); white-space: nowrap; }
+
+/* The moment being investigated. Everything below this line happened before
+   it - which is where the cause lives. */
+.timeline-marker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-2);
+  color: var(--crit);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.timeline-marker::before,
+.timeline-marker::after {
+  content: '';
+  height: 1px;
+  background: var(--crit-edge);
+  flex: 1;
+}
+.timeline-marker::before { flex: 0 0 27px; }
+
+/* --------------------------------------------------------------------------- */
+/* Dependency map                                                               */
+/*                                                                              */
+/* Layered left to right in the order a request travels, rather than            */
+/* force-directed: the shape stays put between refreshes, which is what lets     */
+/* someone learn the estate by looking at it twice.                             */
+/* --------------------------------------------------------------------------- */
+.topology-legend {
+  display: flex;
+  gap: var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  margin-block-end: var(--space-4);
+  flex-wrap: wrap;
+}
+.topology-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.topology-scroll { overflow-x: auto; padding-block-end: var(--space-3); }
+/* The map reads left to right as a request's path even in Arabic: the arrows
+   describe a direction of travel, not a reading order. */
+html[dir='rtl'] .topology-canvas { direction: ltr; }
+
+.topology-edge {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: stroke 0.15s, opacity 0.15s;
+}
+.topology-edge.runs-in { stroke-dasharray: 4 3; stroke: var(--info); opacity: 0.7; }
+.topology-edge.dim { opacity: 0.12; }
+
+.topology-node { cursor: pointer; }
+.topology-box {
+  fill: var(--bg-raised);
+  stroke: var(--border);
+  stroke-width: 1;
+  transition: stroke 0.15s, opacity 0.15s;
+}
+.topology-box.tone-ok      { stroke: var(--ok-edge); }
+.topology-box.tone-warn    { stroke: var(--warn-edge); }
+.topology-box.tone-crit    { stroke: var(--crit-edge); fill: var(--crit-wash); }
+.topology-node.selected .topology-box { stroke: var(--signal); stroke-width: 2; }
+.topology-node.dim { opacity: 0.25; }
+.topology-node:hover .topology-box { stroke: var(--signal); }
+
+.topology-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding-inline: var(--space-3);
+  font-family: var(--font-ui);
+  min-width: 0;
+}
+.topology-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  background: var(--bg-inset);
+  color: var(--text-muted);
+}
+.topology-dot.tone-ok   { color: var(--ok);   background: var(--ok-wash); }
+.topology-dot.tone-warn { color: var(--warn); background: var(--warn-wash); }
+.topology-dot.tone-crit { color: var(--crit); background: var(--crit-wash); }
+.topology-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.topology-name {
+  color: var(--text-primary);
+  font-size: var(--step--1);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topology-detail {
+  color: var(--text-faint);
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topology-badge {
+  margin-inline-start: auto;
+  background: var(--crit);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+.topology-selection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-dim);
+  border-radius: var(--radius);
+  color: var(--text-body);
+  flex-wrap: wrap;
+}
+.topology-selection > span { flex: 1; }
+
+/* --------------------------------------------------------------------------- */
+/* Configuration drift                                                          */
+/* --------------------------------------------------------------------------- */
+.drift-list { display: flex; flex-direction: column; gap: var(--space-5); }
+.drift-rev {
+  border: 1px solid var(--border-soft);
+  border-inline-start: 3px solid var(--unknown);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: var(--bg-inset);
+}
+.drift-rev.sev-warning  { border-inline-start-color: var(--warn); }
+.drift-rev.sev-critical { border-inline-start-color: var(--crit); }
+.drift-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+.drift-summary { flex: 1; color: var(--text-primary); }
+.drift-table { margin-block-end: var(--space-3); }
+.drift-table td { vertical-align: top; }
+/* Before is struck through and after is highlighted, so the direction of the
+   change is readable without reading the column headers. */
+.drift-before { color: var(--text-faint); text-decoration: line-through; }
+.drift-after  { color: var(--ok); }
+
+/* --------------------------------------------------------------------------- */
+/* Application pool deep dive                                                   */
+/* --------------------------------------------------------------------------- */
+.pool-panel { margin-block-end: var(--space-5); border-color: var(--info-edge); }
+.pool-panel .panel-head { gap: var(--space-3); }
+.pool-panel .panel-title { flex: 1; }
+.pool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+.pool-reasons {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-block-end: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Certificates                                                                 */
+/* --------------------------------------------------------------------------- */
+.cert-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.cert-card {
+  border: 1px solid var(--border-soft);
+  border-inline-start: 3px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: var(--bg-inset);
+}
+.cert-card.sev-warning  { border-inline-start-color: var(--warn); }
+.cert-card.sev-critical { border-inline-start-color: var(--crit); }
+.cert-card.sev-ok       { border-inline-start-color: var(--ok); }
+.cert-head { display: flex; align-items: center; gap: var(--space-3); }
+.cert-name { color: var(--text-primary); font-weight: 600; }
+.cert-meta {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  margin-block-start: 2px;
+}
+.cert-expiry { text-align: end; flex-shrink: 0; }
+.cert-days {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step-1);
+  direction: ltr;
+}
+.cert-days.ok { color: var(--ok); }
+.cert-days.warn { color: var(--warn); }
+.cert-days.crit { color: var(--crit); }
+
+.cert-facts {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-3);
+}
+.cert-fact {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 1px var(--space-2);
+}
+
+.cert-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-soft);
+}
+.cert-issue { display: flex; gap: var(--space-3); align-items: flex-start; color: var(--text-muted); }
+.cert-issue.sev-critical svg { color: var(--crit); }
+.cert-issue.sev-warning  svg { color: var(--warn); }
+.cert-issue.sev-info     svg { color: var(--info); }
+.cert-issue svg { flex-shrink: 0; margin-block-start: 3px; }
+.cert-issue-title { color: var(--text-primary); }
+.cert-issue-detail { font-size: var(--step--1); line-height: 1.5; }
+
+/* =========================================================================
+   Applications
+   =========================================================================
+   The ranked list is a table in everything but markup. It is built from a
+   grid instead so each row can be one button: the whole row is the target,
+   which matters more on a page somebody scans with a cursor already moving
+   than the semantics of a <table> whose every cell is a link.
+   ========================================================================= */
+.app-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.app-row {
+  display: grid;
+  grid-template-columns: 44px minmax(180px, 1.4fr) minmax(280px, 2fr) minmax(160px, 1.2fr) 18px;
+  align-items: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.app-row:hover { background: var(--bg-hover); border-color: var(--border); }
+.app-row:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* The cost score, not a position in the list. A number people can compare
+   between two applications is worth more than "3rd". */
+.app-rank {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.app-rank.tone-ok   { background: var(--ok-wash);   color: var(--ok); }
+.app-rank.tone-info { background: var(--info-wash); color: var(--info); }
+.app-rank.tone-warn { background: var(--warn-wash); color: var(--warn); }
+.app-rank.tone-crit { background: var(--crit-wash); color: var(--crit); }
+
+.app-identity { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.app-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-figures { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+.app-figure { display: flex; flex-direction: column; gap: 1px; min-inline-size: 58px; }
+.app-figure-value {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+.app-figure-label {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.app-verdict { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; }
+.app-chevron { color: var(--text-faint); }
+
+.cause-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cause-chip.tone-ok   { background: var(--ok-wash);   color: var(--ok);   border-color: var(--ok-edge); }
+.cause-chip.tone-info { background: var(--info-wash); color: var(--info); border-color: var(--info-edge); }
+.cause-chip.tone-warn { background: var(--warn-wash); color: var(--warn); border-color: var(--warn-edge); }
+.cause-chip.tone-crit { background: var(--crit-wash); color: var(--crit); border-color: var(--crit-edge); }
+
+.switch-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* The asterisk on a figure that belongs to the whole website rather than to
+   this one application. Small, muted, and carrying its explanation in a
+   tooltip - the caveat matters, but not enough to shout it on every row. */
+.app-figure-mark {
+  margin-inline-start: 2px;
+  color: var(--text-faint);
+  cursor: help;
+}
+
+/* --- the detail drawer ---------------------------------------------------
+   A drawer rather than a route because the ranked list IS the context: the
+   reason to open an application is to compare it with the one above it, and
+   a full page navigation throws that away. */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 10, 7, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer {
+  inline-size: min(880px, 100%);
+  block-size: 100%;
+  background: var(--bg-panel);
+  border-inline-start: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-block-end: 1px solid var(--border-soft);
+}
+.drawer-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.drawer-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-block-start: 1px solid var(--border-soft);
+}
+
+/* --- causes -------------------------------------------------------------- */
+.cause-list { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.cause-card {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-raised);
+  border-inline-start: 3px solid var(--border);
+}
+.cause-card.tone-ok   { border-inline-start-color: var(--ok); }
+.cause-card.tone-info { border-inline-start-color: var(--info); }
+.cause-card.tone-warn { border-inline-start-color: var(--warn); }
+.cause-card.tone-crit { border-inline-start-color: var(--crit); }
+.cause-card.primary   { background: var(--bg-hover); }
+
+.cause-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+.cause-title { font-weight: 600; color: var(--text-primary); }
+.cause-flag {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--signal);
+  border: 1px solid var(--signal-dim);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.cause-score {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.cause-evidence {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-5);
+  color: var(--text-body);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cause-remedy { margin: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.55; }
+
+/* --- dependencies -------------------------------------------------------- */
+.dep-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.dep-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.dep-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+/* Databases and directories are the two dependencies that take a web tier
+   down, so they are the two that get a colour. */
+.dep-kind.kind-sql_server,
+.dep-kind.kind-oracle,
+.dep-kind.kind-postgres,
+.dep-kind.kind-mysql { color: var(--info); }
+.dep-kind.kind-ldap,
+.dep-kind.kind-ldaps,
+.dep-kind.kind-ldap_gc,
+.dep-kind.kind-kerberos { color: var(--signal); }
+
+.dep-target { display: flex; flex-direction: column; gap: 1px; min-inline-size: 0; }
+.dep-name { font-weight: 500; color: var(--text-primary); }
+.dep-meta { font-size: 0.72rem; color: var(--text-faint); }
+.dep-count { font-size: 0.78rem; color: var(--text-body); font-variant-numeric: tabular-nums; }
+
+/* --- deployment ---------------------------------------------------------- */
+.deploy-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-body);
+}
+
+.section-title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* --- notices ------------------------------------------------------------- */
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-raised);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.notice p { margin: var(--space-1) 0 0; color: var(--text-muted); }
+.notice code {
+  display: block;
+  margin-block-start: var(--space-2);
+  font-size: 0.74rem;
+  color: var(--text-body);
+  word-break: break-all;
+}
+.notice-info { border-inline-start: 3px solid var(--info); }
+.notice-ok   { border-inline-start: 3px solid var(--ok); }
+.notice-warn { border-inline-start: 3px solid var(--warn); }
+.notice-crit { border-inline-start: 3px solid var(--crit); }
+.notice-info > svg { color: var(--info); flex: none; }
+.notice-ok   > svg { color: var(--ok); flex: none; }
+.notice-crit > svg { color: var(--crit); flex: none; }
+
+/* --- tables -------------------------------------------------------------- */
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.table th {
+  text-align: start;
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border-soft);
+  color: var(--text-body);
+}
+.table td.num, .table th.num { text-align: end; font-variant-numeric: tabular-nums; }
+.table td.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  max-inline-size: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table tr.dim td { opacity: 0.55; }
+.table td.dim { color: var(--text-faint); }
+
+.page-actions { display: flex; align-items: center; gap: var(--space-3); }
+
+/* --- the dependency map, one hop further --------------------------------- */
+.topology-latency {
+  margin-inline-start: auto;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+}
+.topology-latency.tone-ok   { background: var(--ok-wash);   color: var(--ok); }
+.topology-latency.tone-warn { background: var(--warn-wash); color: var(--warn); }
+.topology-latency.tone-crit { background: var(--crit-wash); color: var(--crit); }
+
+/* A dependency is drawn differently from a containment edge: one says "this
+   is part of that", the other says "this calls that, over a network, and it
+   can fail on its own". */
+.topology-edge.depends-on { stroke: var(--info); stroke-opacity: 0.55; }
+.topology-edge.depends-on.declared { stroke-dasharray: 3 3; stroke-opacity: 0.35; }
+
+/* Numbers carry their unit with them, and Arabic must not reorder "2700 ms"
+   into "ms 2700". Isolating the run rather than forcing the page direction
+   keeps the value LTR inside an RTL row, which is what a reader of either
+   language expects of a measurement. */
+.app-figure-value,
+.table td.num,
+.topology-latency,
+.dep-count {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] .app-figure-value,
+[dir='rtl'] .table td.num,
+[dir='rtl'] .dep-count { text-align: end; }
+
+/* The chevron points the way the page reads. */
+[dir='rtl'] .app-chevron { transform: scaleX(-1); }
+
+/* =========================================================================
+   System health
+   =========================================================================
+   Three bands, in the order somebody asks the questions when a screen looks
+   stale: are my dependencies up, is the collector still ticking and what is
+   it bringing back, and can this process reach the estate at all.
+   ========================================================================= */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: var(--space-3);
+}
+
+.svc-card {
+  padding: var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  border-inline-start: 3px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.svc-card.state-up      { border-inline-start-color: var(--ok); }
+.svc-card.state-down    { border-inline-start-color: var(--crit); }
+.svc-card.state-unknown { border-inline-start-color: var(--text-faint); }
+/* A service that is off is a decision, not a fault. It stays on the page so
+   nobody wonders whether alerting exists, and it is visibly quieter than the
+   ones that are supposed to be answering. */
+.svc-card.state-off     { border-inline-start-color: var(--border); opacity: 0.68; }
+
+.svc-head { display: flex; align-items: center; gap: var(--space-2); }
+.svc-icon { color: var(--text-muted); display: inline-flex; }
+.svc-name { font-weight: 600; color: var(--text-primary); }
+
+.svc-state {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.svc-state.tone-up      { color: var(--ok); }
+.svc-state.tone-down    { color: var(--crit); }
+.svc-state.tone-off,
+.svc-state.tone-unknown { color: var(--text-faint); }
+
+.svc-endpoint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: 4px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.svc-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px var(--space-3);
+  margin: 0;
+  font-size: 0.76rem;
+}
+.svc-facts dt { color: var(--text-faint); white-space: nowrap; }
+.svc-facts dd {
+  margin: 0;
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: end;
+  /* Every value here is a measurement or an identifier - "3.4 ms", "9687 kB",
+     "PostgreSQL 16.13". Arabic must not reorder the unit in front of the
+     number, so the run is isolated rather than the page direction forced. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.svc-facts dd.mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+
+.svc-error {
+  font-size: 0.72rem;
+  color: var(--crit);
+  background: var(--crit-wash);
+  border-radius: var(--radius-sm);
+  padding: 4px 7px;
+  word-break: break-word;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.svc-off { font-size: 0.72rem; color: var(--text-faint); }
+
+/* --- the cycle strip ------------------------------------------------------
+   One block per recent cycle, oldest first. Not a chart on purpose: the
+   question is "is it still ticking and did any of them fail", which the eye
+   reads instantly from a row of blocks and has to decode from an axis. */
+.cycle-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-block-end: var(--space-4);
+}
+.cycle-block {
+  inline-size: 10px;
+  block-size: 22px;
+  border-radius: 2px;
+  background: var(--ok);
+  opacity: 0.55;
+}
+/* The inventory tick is the one that collects sites, applications and logs,
+   so it is worth being able to see its rhythm among the fast ones. */
+.cycle-block.heavy { opacity: 1; }
+.cycle-block.failed { background: var(--crit); opacity: 1; }
+.cycle-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: var(--space-4);
+  font-size: 0.7rem;
+  color: var(--text-faint);
+}
+
+.cycle-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding-block-end: var(--space-4);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--border-soft);
+}
+
+.collector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-3);
+}
+
+.collector-card {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.collector-head { display: flex; align-items: center; gap: var(--space-3); }
+.collector-name { font-weight: 600; font-size: 0.86rem; color: var(--text-primary); }
+.collector-tick {
+  margin-inline-start: auto;
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.collector-tick.tick-metrics   { background: var(--info-wash); color: var(--info); }
+.collector-tick.tick-inventory { background: var(--signal-wash); color: var(--signal); }
+
+.collector-describes {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.collector-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.74rem;
+  color: var(--text-body);
+}
+.collector-count { font-variant-numeric: tabular-nums; }
+
+.probe-reason {
+  margin-block-start: 3px;
+  font-size: 0.72rem;
+  color: var(--crit);
+  max-inline-size: 220px;
+  line-height: 1.35;
+}
+
+.node-host { font-weight: 600; color: var(--text-primary); }
+.node-cluster {
+  margin-inline-start: var(--space-2);
+  font-size: 0.7rem;
+  color: var(--text-faint);
+}
+
+@keyframes farmsight-spin { to { transform: rotate(360deg); } }
+.spin { animation: farmsight-spin 900ms linear infinite; }
+
+/* =========================================================================
+   Setup, as a flow
+   =========================================================================
+   The page occupies exactly the viewport and never grows. That is the whole
+   constraint: adding a second server used to mean scrolling past every server
+   already added to reach the form, which gets worse the more the product is
+   used. Here the list scrolls inside its own box, the Add button never leaves
+   the top of the pane, and every form opens in a drawer over the page rather
+   than below it.
+   ========================================================================= */
+.setup-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* The content area's own padding is already accounted for by the shell's
+     box; subtracting the header and that padding is what keeps the pane
+     bottom on screen instead of one scroll below it. */
+  block-size: calc(100vh - var(--header-height) - (2 * var(--space-5)));
+  min-block-size: 420px;
+}
+.setup-head { margin-block-end: 0; }
+
+/* --- the chain -----------------------------------------------------------
+   Four stages with the relationship written on the connectors. A credential
+   is not a sibling of a server, it is what a server signs in with, and that
+   sentence is the one thing a stacked list of panels can never say. */
+.setup-flow {
+  /* A grid rather than a flex row so the four stage cards are genuinely equal
+     width. As a flex row the last stage has no connector after it and quietly
+     absorbs that width, ending up visibly larger than the three it is meant
+     to be a peer of. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr) auto) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.setup-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  min-inline-size: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.setup-stage:hover { background: var(--bg-hover); }
+.setup-stage:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.setup-stage.active {
+  border-color: var(--signal);
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--signal-wash);
+}
+
+.setup-stage-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  flex: none;
+}
+.setup-stage.done .setup-stage-mark {
+  background: var(--ok-wash);
+  border-color: var(--ok-edge);
+  color: var(--ok);
+}
+
+.setup-stage-text { display: flex; flex-direction: column; gap: 1px; min-inline-size: 0; flex: 1; }
+.setup-stage-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+.setup-stage-count {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--bg-inset);
+  border-radius: 999px;
+  padding: 0 6px;
+  min-inline-size: 20px;
+  text-align: center;
+}
+.setup-stage-what {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  /* Two lines rather than one truncated one: "A domain acco…" tells nobody
+     anything, and this text is the answer to "what even is a credential". */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.setup-stage-icon { color: var(--text-faint); flex: none; }
+.setup-stage.active .setup-stage-icon { color: var(--signal); }
+
+.setup-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  inline-size: 74px;
+  color: var(--text-faint);
+  text-align: center;
+}
+.setup-link-text { font-size: 0.66rem; line-height: 1.25; }
+[dir='rtl'] .setup-link-arrow { transform: scaleX(-1); }
+
+/* --- the working pane ---------------------------------------------------- */
+.setup-pane {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.setup-pane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.setup-pane-blurb {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  flex: 1;
+  min-inline-size: 180px;
+}
+/* Pinned to the head, so it is on screen whatever the list is doing. */
+.setup-add { margin-inline-start: auto; flex: none; }
+
+.setup-pane-body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+}
+.setup-pane-body .table { inline-size: 100%; }
+.setup-pane-body .table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: 1;
+}
+
+.row-actions { text-align: end; white-space: nowrap; }
+
+/* --- forms in the drawer -------------------------------------------------- */
+.setup-drawer { inline-size: min(620px, 100%); }
+.setup-drawer-foot { flex-wrap: wrap; }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.inline-row { display: flex; align-items: center; gap: var(--space-2); }
+.tight-list { padding-inline-start: 1.1rem; margin: var(--space-1) 0 0; }
+
+@media (max-width: 1100px) {
+  /* Too narrow for four cards plus prose on the connectors; the arrows alone
+     still carry the order. */
+  .setup-link { inline-size: 26px; }
+  .setup-link-text { display: none; }
+  .setup-stage-what { display: none; }
+}
+
+@media (max-width: 900px) {
+  /* Below this the chain reads as a stack and the fixed height stops being a
+     help, so the page goes back to scrolling normally. */
+  .setup-flow { grid-template-columns: 1fr; }
+  .setup-link { inline-size: auto; }
+  .setup-shell { block-size: auto; }
+  .setup-pane-body { overflow-y: visible; }
+  .setup-link { min-inline-size: 0; }
+  .setup-link-text { display: none; }
+  .field-row { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   Clusters: selecting one of many
+   =========================================================================
+   The selector is a grid rather than a stacked column. One full-width row per
+   cluster reads well with two and fails with seven: the list alone filled the
+   viewport, so clicking a cluster scrolled nothing and the panel it drives sat
+   below the fold, which looks exactly like a click that did not register.
+   ========================================================================= */
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+  /* Past roughly a dozen clusters the selector scrolls inside itself instead
+     of pushing the panel away. Expressed in vh so it adapts to the screen
+     rather than clipping a row in half on a laptop. */
+  max-block-size: 44vh;
+  overflow-y: auto;
+}
+
+.entity-selectable {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  align-items: flex-start;
+  transition: border-color 0.12s, background 0.12s;
+}
+.entity-selectable:hover { border-color: var(--border); background: var(--bg-hover); }
+.entity-selectable:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+/* Same treatment as the setup stages: a marked inline edge, so a row of cards
+   still reads as cards and not as a segmented control. */
+.entity-selectable.selected {
+  border-color: var(--signal);
+  background: var(--bg-hover);
+  box-shadow: inset 2px 0 0 var(--signal);
+}
+[dir='rtl'] .entity-selectable.selected { box-shadow: inset -2px 0 0 var(--signal); }
+
+/* In a narrower card the counts sit under the name rather than beside it. */
+.entity-counts-wrap {
+  gap: var(--space-5);
+  inline-size: 100%;
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-soft);
+}
+.entity-counts-wrap .entity-count-value { font-size: var(--step-1); }
+
+/* The rule between two cluster bands on the dependency map. Faint on purpose:
+   it is a grouping cue, not a piece of the diagram. */
+.topology-band {
+  stroke: var(--border-soft);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+}
+
+/* =========================================================================
+   Cluster scope
+   =========================================================================
+   One selector in the top bar, read by every cluster-aware page. The
+   alternative was a filter control on eight screens, each set separately and
+   none aware of the others.
+   ========================================================================= */
+.scope-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  color: var(--text-muted);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.scope-picker select {
+  border: 0;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 0.8rem;
+  padding-block: 5px;
+  padding-inline: 0 var(--space-2);
+  inline-size: auto;
+  max-inline-size: 170px;
+}
+.scope-picker select:focus { outline: none; }
+.scope-picker:focus-within { border-color: var(--signal); }
+
+/* --- the per-cluster strip on Overview ----------------------------------- */
+.cluster-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
+}
+
+.cluster-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  color: var(--text-body);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.cluster-chip:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border); }
+.cluster-chip:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.cluster-chip:disabled { cursor: default; opacity: 0.6; }
+.cluster-chip.active { border-color: var(--signal); background: var(--bg-hover); }
+
+/* A dot before the name, so the row can be read by colour before a single
+   figure is. Same vocabulary as the state pills elsewhere. */
+.cluster-chip::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex: none;
+}
+.cluster-chip.tone-ok::before   { background: var(--ok); }
+.cluster-chip.tone-warn::before { background: var(--warn); }
+.cluster-chip.tone-crit::before { background: var(--crit); }
+
+.cluster-chip-name { font-weight: 500; color: var(--text-primary); }
+.cluster-chip-nodes {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.cluster-chip-badge {
+  background: var(--crit-wash);
+  color: var(--crit);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Transport diagnosis
+   The recommendation is the one actionable thing in a report that is otherwise
+   all evidence, so it gets a band of its own rather than another paragraph.
+   -------------------------------------------------------------------------- */
+.diag-recommend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+  margin-block-start: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--ok-wash);
+}
+
+.diag-table { margin-block-start: var(--space-2); }
+/* The per-attempt error is the evidence an operator forwards to whoever owns
+   the Group Policy, so it wraps instead of being clipped - and stays LTR,
+   because a WinRM error string reordered by the bidi algorithm is unusable. */
+.diag-table td { vertical-align: top; }
+.diag-table td .stat-note { margin-block-start: 2px; max-inline-size: 42ch; }
+
+/* --- reliability pages: availability, SLOs, exceptions, security ------------ */
+/* Charts keep a left-to-right time axis in both languages, as status pages do. */
+.uptime-bars, .sparkline, .result-strip { direction: ltr; display: block; }
+.ub-ok   { fill: var(--ok); }
+.ub-warn { fill: var(--warn); }
+.ub-crit { fill: var(--crit); }
+.ub-none { fill: var(--border); }
+.sp-crit { fill: var(--crit); }
+.sp-warn { fill: var(--warn); }
+.sp-info { fill: var(--info); }
+.sp-zero { fill: var(--border); }
+
+/* URLs, stack frames and exception text are LTR even inside an RTL page. */
+.ltr { direction: ltr; unicode-bidi: isolate; text-align: start; }
+.table tr.clickable { cursor: pointer; }
+.table tr.clickable:hover td { background: var(--bg-hover, rgba(127, 140, 160, 0.06)); }
+.table tr.detail-row td { background: var(--bg-sunken, rgba(127, 140, 160, 0.04)); }
+
+.check-detail { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-2); }
+.check-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4);
+               color: var(--text-muted); font-size: var(--step--1); }
+.check-facts .warn { color: var(--warn); }
+.check-facts .crit { color: var(--crit); }
+
+.slo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-3); padding: var(--space-4); }
+.slo-card { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4);
+            display: flex; flex-direction: column; gap: var(--space-3); }
+.slo-card.sev-crit { border-inline-start: 3px solid var(--crit); }
+.slo-card.sev-warn { border-inline-start: 3px solid var(--warn); }
+.slo-card.sev-ok   { border-inline-start: 3px solid var(--ok); }
+.slo-head { display: flex; align-items: flex-start; gap: var(--space-2); }
+.slo-head > div { flex: 1; }
+.slo-name { font-weight: 600; }
+.slo-figures { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: end; }
+.slo-big { display: block; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.budget-bar { block-size: 8px; border-radius: 4px; background: var(--border); overflow: hidden;
+              margin-block: var(--space-1); }
+.budget-fill { display: block; block-size: 100%; background: var(--ok); }
+.budget-fill.warn { background: var(--warn); }
+.budget-fill.crit { background: var(--crit); }
+
+.exc-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.exc-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
+.exc-card.sev-critical { border-inline-start: 3px solid var(--crit); }
+.exc-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); cursor: pointer; }
+.exc-type { font-weight: 600; font-family: var(--font-mono, Consolas, monospace); }
+.exc-msg { color: var(--text-muted); margin-block: 2px var(--space-1); overflow-wrap: anywhere; }
+.exc-count { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.exc-big { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exc-body { border-block-start: 1px solid var(--border-soft); padding: var(--space-4);
+            display: flex; flex-direction: column; gap: var(--space-3); }
+.exc-stack { margin: 0; padding: var(--space-3); background: var(--bg-sunken, rgba(127, 140, 160, 0.06));
+             border-radius: var(--radius); max-block-size: 320px; overflow: auto; font-size: var(--step--1);
+             white-space: pre; }
+
+.grade-badge { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.02em; }
+.grade-badge.small { font-size: 1.1rem; padding: 0 var(--space-2); border-radius: var(--radius); }
+.grade-badge.tone-ok   { color: var(--ok); }
+.grade-badge.tone-warn { color: var(--warn); }
+.grade-badge.tone-crit { color: var(--crit); }
+.grade-badge.tone-unknown { color: var(--text-muted); }
+.posture-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.posture-row { padding: var(--space-3) var(--space-4); border: 1px solid var(--border-soft);
+               border-radius: var(--radius); display: flex; flex-direction: column; gap: var(--space-2); }
+.posture-row.sev-critical { border-inline-start: 3px solid var(--crit); }
+.posture-row.sev-warning  { border-inline-start: 3px solid var(--warn); }
+.posture-row.sev-info     { border-inline-start: 3px solid var(--info); }
+.posture-row.pass, .posture-row.unknown { opacity: 0.75; }
+.posture-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.posture-cat { color: var(--text-faint); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.05em; }
+.posture-fix { display: flex; align-items: flex-start; gap: var(--space-2); }
+.posture-fix code { flex: 1; padding: var(--space-2) var(--space-3); border-radius: var(--radius);
+                    background: var(--bg-sunken, rgba(127, 140, 160, 0.08)); font-size: var(--step--1);
+                    overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); }
+.export-card { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4);
+               border: 1px solid var(--border); border-radius: var(--radius); color: inherit; text-decoration: none; }
+.export-card:hover { border-color: var(--info); }
+.export-card svg { color: var(--info); flex: none; margin-block-start: 2px; }
+.export-name { font-weight: 600; }
+
+
+/* =========================================================================== */
+/* Surfaces, type and art (suite look: MISBAR's lit panels, KB's page art)      */
+/*                                                                              */
+/* Dark is not dull: panels are lit from the top edge (gradient + 1px inner     */
+/* highlight) and float on a deeper page with a long soft shadow. Light is not  */
+/* glare: white panels sit on a warm stone page with a hairline and a soft      */
+/* shadow, so content separates by depth rather than by heavy borders.          */
+/* =========================================================================== */
+:root {
+  --panel-bg: linear-gradient(160deg, #25211a 0%, #1e1b15 48%, #1a1712 100%);
+  --panel-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.05), 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --panel-head-bg: rgba(255, 240, 210, 0.025);
+  --tile-bg: linear-gradient(160deg, #2b261e 0%, #221e18 100%);
+}
+:root[data-theme='light'] {
+  --panel-bg: #ffffff;
+  --panel-shadow: 0 1px 2px rgba(60, 44, 18, 0.06), 0 12px 28px -18px rgba(60, 44, 18, 0.24);
+  --panel-head-bg: #fcfaf5;
+  --tile-bg: linear-gradient(160deg, #ffffff 0%, #fbf7ee 100%);
+}
+.panel, .incident, .exc-card, .setup-stage {
+  background: var(--panel-bg);
+  border-color: var(--border);
+  box-shadow: var(--panel-shadow);
+}
+.panel-head { background: var(--panel-head-bg); }
+.panel-title { font-size: var(--step-1); }
+.tile {
+  background: var(--tile-bg);
+  border-color: var(--border);
+  box-shadow: var(--panel-shadow);
+}
+.tile-label { font-size: var(--step-0); font-weight: 500; }
+.stat-note, .tile-foot { font-size: var(--step--1); }
+h1, h2, h3 { letter-spacing: -0.015em; }
+
+/* Arabic reads small at Latin sizes: one step up for body and small text. */
+html[dir='rtl'] {
+  --step--1: 0.8125rem;
+  --step-0: 0.96875rem;
+  --step-1: 1.0625rem;
+}
+html[dir='rtl'] .nav-desc { font-size: 0.78rem; }
+html[dir='rtl'] .topbar-page p { font-size: 0.85rem; }
+
+/* Numbers line up in tables and tiles. */
+.tile-value, .stat-value, .table td { font-variant-numeric: tabular-nums; }
+
+@media print { .sidebar::before { display: none; } }
+
+/* Buttons and figures never break mid-label ("Add HTTP check", "315 ms"). */
+.btn { white-space: nowrap; }
+.table td.num, .table th.num, .table td[class*='mono'] { white-space: nowrap; }
+
+/* Demo mode (app/demo.py): says plainly that the data is invented. */
+.demo-banner { padding: 6px var(--space-5); background: var(--info-wash); color: var(--info); border-block-end: 1px solid var(--info-edge); font-size: var(--step--1); font-weight: 600; text-align: center; }
+.demo-hint { margin-block-start: var(--space-2); padding: 6px 10px; border-radius: 8px; background: var(--info-wash); color: var(--info); font-size: var(--step--1); font-weight: 600; }
+
+/* A word as a tile value ("SqlException") shrinks and ellipsises rather than running into the icon. */
+.tile-row > :first-child { min-width: 0; }
+.tile-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

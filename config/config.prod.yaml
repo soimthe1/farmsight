@@ -1,0 +1,141 @@
+# Production settings: the same keys as config.yaml, in the same order.
+# Merged over config.yaml when APP_ENV=prod. Edit the values at deployment;
+# when a key is added to or removed from config.yaml, do the same here.
+
+app:
+  # airgap is what makes the app refuse placeholder secrets, enforce Secure
+  # session cookies and drop the dev-only CORS origins.
+  environment: airgap             # dev | staging | airgap
+  default_locale: en              # en | ar
+  # Browser address of the UI (CORS origin). Use http://<server-name>:8080 if
+  # users open it from other machines by name.
+  public_url: http://localhost:8080
+  log_level: INFO
+
+security:
+  jwt_ttl_minutes: 480
+  # Sign-in is always required (Active Directory); there is no guest access.
+  # The account in FARMSIGHT_SECURITY_ADMIN_USER (.env) is the administrator,
+  # every other AD account is read-only.
+
+ldap:
+  # Active Directory, used for every sign-in.
+  server: ldap://dc01.example.com:389
+  use_ssl: false
+  base_dn: DC=example,DC=com
+  user_dn_template: '{username}@example.com'
+  search_filter: (sAMAccountName={username})
+
+postgres:
+  host: host.docker.internal
+  port: 5432
+  database: farmsight
+  user: farmsight
+
+influx:
+  enabled: true
+  url: http://host.docker.internal:8181
+  database: farmsight
+  org: ''
+
+# AI profiles (backend/app/llm/ai_providers.py). Text and embeddings: ollama |
+# openai (OpenAI, vLLM, any OpenAI-compatible server; base_url ends in /v1).
+ai:
+  default:
+    provider: ollama
+    base_url: http://ollama:11434
+    model: llama3.1:8b
+    suppress_thinking: true
+    timeout_seconds: 120
+    # For an endpoint that needs a key, add: api_key_env: LLM_API_KEY
+  embed:                          # same server as default; only the model differs
+    model: nomic-embed-text
+  media:                          # media layer (ComfyUI); not used by this app yet
+    provider: comfyui
+    enabled: false
+    base_url: http://comfyui:8188
+
+# How the AI layer is used (narrative, assistant, reports).
+llm:
+  enabled: true
+  temperature: 0.2
+  max_tokens: 1200
+  json_mode: true                 # false if an OpenAI-compatible server rejects response_format
+
+collection:
+  metrics_interval_seconds: 20
+  inventory_interval_seconds: 300
+  log_scrape_interval_seconds: 120
+  winrm_timeout_seconds: 45
+  max_parallel_nodes: 8
+  node_cycle_budget_seconds: 40
+  unreachable_after_failures: 2   # consecutive failed cycles before 'unreachable' + incident
+
+logging:
+  # File logging in addition to stdout. A relative dir resolves against the
+  # parent of config/: <repo>/logs locally, /logs in the containers.
+  enabled: true
+  dir: logs
+  max_mb: 5
+  backups: 5
+  json_format: true
+
+thresholds:
+  queue_length_warn: 20
+  queue_length_critical: 100
+  cpu_warn: 75.0
+  cpu_critical: 90.0
+  memory_warn_mb: 2048
+  memory_critical_mb: 4096
+  request_wait_warn_ms: 500.0
+  error_rate_warn: 0.05
+  asymmetry_sigma: 3.0
+  cert_expiry_warn_days: 30
+  exception_burst_warn: 10       # ASP.NET exceptions of one type per app per 10 min
+  forecast_horizon_hours: 24
+
+grafana:
+  enabled: true
+  url: http://host.docker.internal:3000
+  embed_base: /grafana
+  default_dashboard_uid: farmsight-overview
+  api_url:
+  annotations_enabled: false
+
+notifications:
+  min_severity: critical          # info | warning | critical
+  webhook_enabled: false
+  webhook_url: ''
+  smtp_enabled: false
+  smtp_host: ''
+  smtp_port: 587
+  smtp_use_tls: true
+  smtp_user: ''
+  smtp_from: ''
+  smtp_to: ''                     # comma-separated
+
+reports:
+  enabled: true
+  window_hours: 24
+  schedule_hour_utc: 6
+  email_weekly: false             # weekly executive/availability/security reports by e-mail (needs SMTP)
+  email_weekday: mon
+
+# HTTP checks run from the collector (Availability page). Each check sets its
+# own interval; these are the runner defaults.
+remediation:
+  enabled: true                   # admin-only, audited start/stop/recycle of pools and sites
+
+synthetic:
+  enabled: true
+  tick_seconds: 15
+  default_interval_seconds: 60
+  failures_before_alert: 2        # consecutive failures before an incident
+  max_concurrency: 10
+  user_agent: FarmSight-Synthetic/1.0
+
+retention:
+  # Days of server data to keep (metrics, incidents, findings, timeline,
+  # reports): 30, 60 or 90 are the usual choices. Older data is deleted every
+  # night; servers, credentials and clusters are never deleted.
+  days: 90

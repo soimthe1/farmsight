@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# Quick start: the whole product on a fictional IIS web farm, in one command.
+#
+#   docker compose -f docker-compose.quickstart.yaml up --build
+#   open http://localhost:8080  and sign in with  demo / demo
+#
+# Self-contained: its own throwaway Postgres, no IIS servers, no Active
+# Directory, no InfluxDB/Grafana/LLM, nothing contacted outside these
+# containers. Every server, incident and figure is invented (example.com).
+# Remove everything with: docker compose -f docker-compose.quickstart.yaml down -v
+# ---------------------------------------------------------------------------
+name: farmsight-quickstart
+
+services:
+  demo-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: farmsight
+    volumes: [demo-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d farmsight"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: farmsight/api:1.0.0
+    command: ["demo"]
+    environment:
+      APP_ENV: dev          # app/demo.py refuses to start with APP_ENV=prod
+      DEMO_PG_HOST: demo-db
+    volumes:
+      - ./config:/config:ro
+      - ./branding:/app/branding:ro
+    depends_on:
+      demo-db: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    image: farmsight/web:1.0.0
+    environment:
+      GRAFANA_UPSTREAM: http://api:8000   # no Grafana in the demo; any reachable host keeps nginx happy
+    ports:
+      - "${FARMSIGHT_WEB_PORT:-8080}:80"
+    depends_on: [api]
+
+volumes:
+  demo-db:

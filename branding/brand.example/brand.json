@@ -1,0 +1,13 @@
+{
+  "name": "FarmSight",
+  "name_ar": "",
+  "short_name": "FarmSight",
+  "slug": "farmsight",
+  "tagline": "Agentless IIS web farm monitoring",
+  "tagline_ar": "",
+  "logo": "logo.svg",
+  "favicon": "",
+  "art": "art.svg",
+  "theme": "",
+  "theme_color": "#171512"
+}

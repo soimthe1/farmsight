@@ -1,0 +1,49 @@
+# This file is a *template*, not the final nginx config - it's rendered by
+# the official nginx image's own startup script (docker-entrypoint.d), which
+# runs `envsubst` over every file in /etc/nginx/templates/ and writes the
+# result to /etc/nginx/conf.d/ before nginx starts. That script only
+# substitutes names that actually exist as environment variables in the
+# container (see the Dockerfile for GRAFANA_UPSTREAM's default) - it does
+# NOT touch nginx's own $host/$remote_addr/$scheme/etc. below, since those
+# aren't OS environment variables, just nginx request variables that happen
+# to share the same $-prefixed syntax. Nothing needs escaping because of that.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Single origin for the SPA, the API and Grafana. Keeps the session cookie
+    # first-party and avoids CORS entirely in production.
+    location /api/ {
+        proxy_pass http://api:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    # ${GRAFANA_UPSTREAM} - scheme://host:port only, no path - defaults to the
+    # bundled dev container (see Dockerfile ENV) and is overridden per
+    # environment (docker-compose.yaml sets it explicitly even though it
+    # matches the default, for clarity; docker-compose.prod.yaml sets it to
+    # the existing Grafana, since there's no bundled Grafana container in
+    # production - see that file's comment for what to point it at). Getting
+    # this wrong is what "dashboard says connection refused to some IP" means
+    # - that's Docker trying to resolve/reach whatever this currently says,
+    # not your real Grafana.
+    location /grafana/ {
+        proxy_pass ${GRAFANA_UPSTREAM}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+}

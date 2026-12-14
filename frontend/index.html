@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in</title>
+    <meta name="theme-color" content="#171512" />
+    <!-- Name, icon and colour come from the brand folder (branding/); src/lib/brand.ts sets them. -->
+    <link rel="icon" type="image/svg+xml" href="/api/v1/brand/favicon" />
+    <link rel="apple-touch-icon" href="/api/v1/brand/logo" />
+    <!-- Fonts are self-hosted in public/fonts. No CDN reference anywhere in
+         this app - a webfont request that silently fails in an air gap is a
+         layout bug that only shows up after deployment. -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

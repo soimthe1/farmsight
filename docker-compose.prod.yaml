@@ -1,0 +1,119 @@
+# farmsight - production deployment
+#
+# Deployment folder:
+#   farmsight/
+#     docker-compose.prod.yaml
+#     FIRST_DEPLOYMENT.md              one-time setup on a new target
+#     .env.prod                        from .env.prod.example (secrets only)
+#     farmsight-<timestamp>.tar   images (farmsight/api, farmsight/web)
+#     config/config.yaml               all settings
+#     config/config.prod.yaml          every setting with its production value (hosts, LDAP, LLM)
+#     logs/                            created on first start
+#
+# Build host:   .\scripts\dev.ps1 build          -> dist\farmsight-<timestamp>.tar
+#               copy docker-compose.prod.yaml, .env.prod.example, config/, FIRST_DEPLOYMENT.md and the .tar
+# New target:   follow FIRST_DEPLOYMENT.md once
+# Install:      docker load -i farmsight-<timestamp>.tar
+# Start:        docker compose -f docker-compose.prod.yaml --env-file .env.prod up -d
+# Check:        docker compose -f docker-compose.prod.yaml ps   (UI: http://<host>:8080, API: http://<host>:8000/healthz)
+# Logs:         docker compose -f docker-compose.prod.yaml logs -f
+# Upgrade:      docker load the new tar, then the Start command again
+# Stop:         docker compose -f docker-compose.prod.yaml down
+#
+# Postgres, InfluxDB and Grafana are not part of this stack: config.prod.yaml
+# points at the existing servers (a real hostname/IP, or host.docker.internal
+# for something on the Docker host itself). New tables and nullable columns
+# are applied by the app on startup (init_db); anything unsafe on a populated
+# table is left for scripts/migrate.ps1 (Alembic). `down -v` does not empty
+# the database - this stack has no data volumes.
+
+name: farmsight
+
+services:
+  api:
+    image: farmsight/api:1.0.0
+    command: ["api"]
+    restart: unless-stopped
+    env_file: [.env.prod]              # secrets only
+    environment:
+      APP_ENV: prod                    # applies config/config.prod.yaml over config.yaml
+    volumes:
+      - ./config:/config:ro
+      - ./branding:/app/branding:ro
+      # Logs on the host, not inside the container: they have to outlive
+      # the container to be any use when something has already gone wrong.
+      - ./logs:/logs
+    ports:
+      - "8000:8000"
+    networks: [farmsight]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # PostgreSQL/InfluxDB/Grafana on the host
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      # 30 + 6*20 = 150s of tolerance. init_db() alone retries against
+      # Postgres for up to 90s before giving up - this needs real headroom
+      # past that, not just past the happy path, or `docker compose up`
+      # aborts with "dependency failed to start: ... is unhealthy" on a slow
+      # boot even though the API would come up fine given a few more
+      # seconds (this is what start_period/interval/retries being too tight
+      # actually looks like in practice, not a hang).
+      start_period: 30s
+
+  collector:
+    image: farmsight/api:1.0.0
+    command: ["collector"]
+    restart: unless-stopped
+    env_file: [.env.prod]              # secrets only
+    environment:
+      APP_ENV: prod                    # applies config/config.prod.yaml over config.yaml
+    volumes:
+      - ./config:/config:ro
+      - ./branding:/app/branding:ro
+      # Logs on the host, not inside the container: they have to outlive
+      # the container to be any use when something has already gone wrong.
+      - ./logs:/logs
+    networks: [farmsight]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # PostgreSQL/InfluxDB/Grafana on the host
+    depends_on:
+      api:
+        # NOT service_healthy: collector doesn't call the api container at
+        # all (it talks to Postgres and Influx directly, and runs
+        # its own init_db()/graph/vectors readiness calls on startup, same as
+        # api's lifespan does). Gating on api's healthcheck used to mean
+        # `docker compose up` would sit there waiting on api's healthcheck
+        # and, if api took longer than the check's tolerance to become
+        # healthy - slow Postgres, anything - would abort the
+        # whole `up` with "dependency failed to start: api is unhealthy" even
+        # though api and collector would both have come up fine given more
+        # time. service_started only waits for the api container process to
+        # exist, which is effectively instant, so `up` no longer blocks or
+        # aborts on this at all - each container is independently responsible
+        # for waiting out its own dependencies via its own retry loop.
+        condition: service_started
+
+  web:
+    image: farmsight/web:1.0.0
+    restart: unless-stopped
+    environment:
+      # Where nginx proxies /grafana/* to. EDIT THIS - it must point at your
+      # real Grafana's scheme://host:port as reachable FROM THIS DOCKER HOST
+      # (not from your browser), because production bundles no Grafana
+      # container of its own. Getting it wrong is what shows up as the
+      # Dashboards page reporting a refused connection to some internal
+      # address. It lives here because it is not a secret and nginx cannot
+      # read config.prod.yaml.
+      GRAFANA_UPSTREAM: ${GRAFANA_UPSTREAM_URL:-http://host.docker.internal:3000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Grafana on the host
+    ports:
+      - "${FARMSIGHT_WEB_PORT:-8080}:80"
+    networks: [farmsight]
+    depends_on: [api]
+
+networks:
+  farmsight:
+    driver: bridge

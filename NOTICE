@@ -1,0 +1,20 @@
+FarmSight
+Copyright 2026 The FarmSight authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party work included in the built images or the web bundle
+----------------------------------------------------------------
+Web console (bundled by Vite into frontend/dist):
+  - React, React DOM, React Router (MIT License)
+  - i18next, react-i18next (MIT License)
+  - Recharts (MIT License)
+  - Lucide icons, lucide-react (ISC License)
+  - IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono via @fontsource
+    (SIL Open Font License 1.1)
+
+API and collector image:
+  - Python packages listed in backend/requirements.txt, each under its own license
+
+Quick start (pulled from their registries, not redistributed here):
+  - PostgreSQL, nginx, Grafana and Python official images, each under its own license

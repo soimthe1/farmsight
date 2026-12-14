@@ -1,0 +1,19 @@
+# Critical, not just tidy: without this, `COPY . .` (which runs AFTER
+# `npm ci`) would overwrite the freshly-installed, correct-platform
+# node_modules with whatever a developer happens to have locally - which on
+# a non-Linux host means native binaries (esbuild, rollup) built for the
+# wrong platform, so the container build either fails confusingly or ships
+# a broken bundle. This is the single most common way an "it works on my
+# machine" frontend Docker build breaks in someone else's hands.
+node_modules/
+dist/
+.vite/
+.env
+.git/
+.gitignore
+*.log
+.env.*
+*.env
+*.tar
+logs/
+data/

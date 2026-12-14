@@ -1,0 +1,27 @@
+#!/bin/sh
+# Refuses a push that would publish private files or fails the release check.
+# Enabled by: git config core.hooksPath .githooks   (scripts/dev.ps1 setup does it)
+root="$(git rev-parse --show-toplevel)"
+py="$root/backend/.venv/Scripts/python.exe"
+[ -x "$py" ] || py="$root/backend/.venv/bin/python"
+[ -x "$py" ] || py="$(command -v python3 || command -v python)"
+zero=0000000000000000000000000000000000000000
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue          # deleting a branch
+  if [ "$remote_sha" = "$zero" ]; then
+    range="$local_sha"                            # new branch: every commit it carries
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  # Every path added or changed in any pushed commit (also ones deleted again later).
+  changed="$(git log --format= --name-only --diff-filter=ACMR "$range" | sort -u)"
+  bad="$(printf '%s\n' "$changed" | grep -E '(^|/)(branding/brand\.local|config/local|docs/local|data)(/|$)|(^|/)\.env(\.[^/]*)?$' | grep -vE '\.example$')"
+  if [ -n "$bad" ]; then
+    echo "pre-push: refusing - pushed commits contain private paths:" >&2
+    printf '  %s\n' $bad >&2
+    exit 1
+  fi
+done
+
+"$py" "$root/scripts/release_check.py" || { echo "pre-push: release check failed - push refused." >&2; exit 1; }
